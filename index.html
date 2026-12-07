@@ -982,7 +982,7 @@
       <div class="brand-title-box" id="homeResetBtn" title="点击重置筛选并返回首页">
         <div class="title-line">
           <h1 class="site-title">临床输血产品检索目录</h1>
-          <span class="ver-badge" id="verTag">v3.2.1</span>
+          <span class="ver-badge" id="verTag">v3.2.2</span>
         </div>
         <div class="site-sub">NMPA 持证备案 · 参比室试剂 · 单采与PRP · 冷链运输</div>
       </div>
@@ -1081,7 +1081,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const UI_VERSION = '3.2.1';
+  const UI_VERSION = '3.2.2';
 
   const DOMAIN_META = {
     blood:       { icon: '🩸', name: '血型与相容性', short: '血型', cls: 'pill-blood', order: 1 },
@@ -1131,37 +1131,51 @@
     '血站运输箱与冷媒': '❄️'
   };
 
-  // 国家药监局官方各子库查询入口（按数据来源库精确匹配）
+  // 国家药监局新版官方查询入口（直达医疗器械/药品查询页，避免旧域名中转页）
+  const NMPA_DEVICE_SEARCH_URL = 'https://datasearch.nmpa.gov.cn/datasearch/home-index.html#category=ylqx';
+  const NMPA_DRUG_SEARCH_URL = 'https://datasearch.nmpa.gov.cn/datasearch/home-index.html#category=yp';
+
   const NMPA_DB_LINKS = {
     '境内器械注册': {
       label: '境内医疗器械（注册）',
-      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff80808183cad7500183cb66fe690285#category=ylqx'
+      url: NMPA_DEVICE_SEARCH_URL
     },
     '境内一类备案': {
       label: '境内医疗器械（备案）',
-      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff80808183cad7500183cb68075c02d7#category=ylqx'
+      url: NMPA_DEVICE_SEARCH_URL
     },
     '进口器械注册': {
       label: '进口医疗器械（注册）',
-      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff808081830b103501838d4871b53543#category=ylqx'
+      url: NMPA_DEVICE_SEARCH_URL
     },
     '进口一类备案': {
       label: '进口医疗器械（备案）',
-      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff808081830b103501838d49d7ce3572#category=ylqx'
+      url: NMPA_DEVICE_SEARCH_URL
     },
     '境内药品(生物制品)': {
       label: '境内生产药品',
-      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff80808183cad75001840881f848179f#category=yp'
+      url: NMPA_DRUG_SEARCH_URL
     },
     '境外药品(生物制品)': {
       label: '国家药监局药品库',
-      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html#category=yp'
+      url: NMPA_DRUG_SEARCH_URL
     }
   };
   const NMPA_DEFAULT_DEVICE = {
     label: '国家药监局医疗器械库',
-    url: 'https://www.nmpa.gov.cn/datasearch/home-index.html#category=ylqx'
+    url: NMPA_DEVICE_SEARCH_URL
   };
+
+  function normalizeSourceUrl(url) {
+    if (!url) return '';
+    let u = String(url).trim();
+    const gudidMatch = u.match(/^https?:\/\/accessgudid\.nlm\.nih\.gov\/api\/v\d+\/devices\/lookup\.json\?di=([^&#]+)/i);
+    if (gudidMatch) {
+      return `https://accessgudid.nlm.nih.gov/devices/${encodeURIComponent(gudidMatch[1])}`;
+    }
+    u = u.replace(/^https?:\/\/www\.nmpa\.gov\.cn\/datasearch\//i, 'https://datasearch.nmpa.gov.cn/datasearch/');
+    return u;
+  }
 
   let ALL_ITEMS = [];
   let state = {
@@ -1349,8 +1363,9 @@
     const srcLib = (item.f && item.f['数据来源库']) || '';
     if (NMPA_DB_LINKS[srcLib]) return NMPA_DB_LINKS[srcLib];
     const reg = item.reg || '';
+    const code = item.c || '';
     const isImp = (item.o || '').includes('进口');
-    if (reg.includes('药品') || reg.includes('生物')) {
+    if (reg.includes('药品') || reg.includes('生物') || code.includes('国药准字')) {
       return isImp ? NMPA_DB_LINKS['境外药品(生物制品)'] : NMPA_DB_LINKS['境内药品(生物制品)'];
     }
     if (reg.includes('备案')) {
@@ -1670,7 +1685,7 @@
   function renderDrawerFooter(item) {
     const footer = document.getElementById('drawerFooter');
     const f = item.f || {};
-    const directUrl = f['来源URL'] || '';
+    const directUrl = normalizeSourceUrl(f['来源URL'] || '');
     const subDb = getNmpaSubDb(item);
 
     if (directUrl && directUrl.includes('nmpa.gov.cn')) {
@@ -1770,9 +1785,10 @@
       body.innerHTML = `
         <table class="kv-table">
           ${entries.map(([k, v]) => {
-            const valHtml = (k === '来源URL' && String(v).startsWith('http'))
-              ? `<a href="${escapeHtml(v)}" target="_blank" rel="noopener" style="color:var(--primary);word-break:break-all;">${escapeHtml(v)}</a>`
-              : escapeHtml(v);
+            const normV = (k === '来源URL') ? normalizeSourceUrl(v) : v;
+            const valHtml = (k === '来源URL' && String(normV).startsWith('http'))
+              ? `<a href="${escapeHtml(normV)}" target="_blank" rel="noopener" style="color:var(--primary);word-break:break-all;">${escapeHtml(normV)}</a>`
+              : escapeHtml(normV);
             return `<tr><th>${escapeHtml(k)}</th><td>${valHtml}</td></tr>`;
           }).join('')}
         </table>
