@@ -1,1674 +1,1738 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>临床输血产品检索目录</title>
-<style>
-  :root {
-    --bg: #F4F6F8;
-    --surface: #FFFFFF;
-    --surface-hover: #F8FAFC;
-    --border: #E2E8F0;
-    --border-strong: #CBD5E1;
-    --text: #0F172A;
-    --text-sec: #475569;
-    --text-muted: #64748B;
-    --text-light: #94A3B8;
-    --primary: #0F4C5C;
-    --primary-hover: #0B3A47;
-    --primary-soft: #EDF6F8;
-    --primary-border: #B8DCE5;
-    --green: #047857;
-    --green-bg: #ECFDF5;
-    --amber: #B45309;
-    --amber-bg: #FFFBEB;
-    --blue: #1D4ED8;
-    --blue-bg: #EFF6FF;
-    --purple: #6D28D9;
-    --purple-bg: #F5F3FF;
-    --sky: #0369A1;
-    --sky-bg: #F0F9FF;
-    --radius: 6px;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-  body.no-scroll { overflow: hidden; }
-  .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  mark.hl {
-    background: #FEF08A; color: #0F172A; padding: 0 2px; border-radius: 2px; font-weight: inherit;
-  }
-
-  /* Sticky Top Header */
-  .header {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-  }
-  .header-inner {
-    max-width: 1240px; margin: 0 auto;
-    padding: 10px 16px;
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  }
-  .brand-title-wrap {
-    cursor: pointer; user-select: none;
-    display: flex; flex-direction: column;
-    padding: 2px 6px 2px 0; border-radius: 4px;
-    transition: opacity 0.15s;
-  }
-  .brand-title-wrap:hover { opacity: 0.75; }
-  .brand-title {
-    font-size: 17px; font-weight: 700; color: var(--text);
-    letter-spacing: -0.01em; line-height: 1.25;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .ver-tag {
-    font-size: 10.5px; font-weight: 600; color: var(--primary);
-    background: var(--primary-soft); border: 1px solid var(--primary-border);
-    padding: 0 5px; border-radius: 4px; line-height: 17px;
-  }
-  .brand-sub { font-size: 11px; color: var(--text-light); margin-top: 1px; }
-
-  .search-group {
-    flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px;
-  }
-  .search-box {
-    flex: 1; position: relative; display: flex; align-items: center;
-  }
-  .search-box input {
-    width: 100%; height: 36px; padding: 0 32px 0 12px;
-    border: 1px solid var(--border-strong); border-radius: var(--radius);
-    background: var(--bg); color: var(--text); font-size: 14px;
-    outline: none; transition: all 0.15s;
-  }
-  .search-box input:focus {
-    background: var(--surface); border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(15, 76, 92, 0.12);
-  }
-  .search-clear {
-    position: absolute; right: 8px; border: none; background: transparent;
-    color: var(--text-light); cursor: pointer; font-size: 16px; display: none; padding: 2px 5px;
-  }
-  .search-clear.show { display: block; }
-
-  .btn-filter-toggle {
-    height: 36px; padding: 0 12px; border-radius: var(--radius);
-    border: 1px solid var(--border-strong); background: var(--surface);
-    color: var(--text-sec); font-size: 13px; font-weight: 500;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-  }
-  .btn-filter-toggle.active {
-    border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
-  }
-  .filter-badge {
-    background: var(--primary); color: #fff; font-size: 11px;
-    padding: 0 5px; border-radius: 10px; line-height: 16px; display: none;
-  }
-  .filter-badge.show { display: inline-block; }
-
-  /* Horizontal Scrollable Domain Tabs */
-  .tabs-bar {
-    max-width: 1240px; margin: 0 auto;
-    padding: 0 16px 8px;
-    display: flex; align-items: center; gap: 6px;
-    overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
-  }
-  .tabs-bar::-webkit-scrollbar { display: none; }
-  .tab-btn {
-    flex-shrink: 0; height: 31px; padding: 0 11px;
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--surface); color: var(--text-sec);
-    font-size: 13px; font-weight: 500; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;
-  }
-  .tab-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-  .tab-btn.active {
-    background: var(--primary); border-color: var(--primary); color: #FFFFFF;
-  }
-  .qc-hint {
-    margin-left: auto; flex-shrink: 0; font-size: 12px; color: var(--text-light);
-    padding: 0 6px; white-space: nowrap;
-  }
-
-  /* Collapsible Filter Panel */
-  .filter-panel {
-    max-width: 1240px; margin: 0 auto;
-    padding: 10px 16px 12px; border-top: 1px solid var(--border);
-    background: #FAFBFD; display: none; flex-wrap: wrap; gap: 10px; align-items: center;
-  }
-  .filter-panel.open { display: flex; }
-  .filter-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-sec); }
-  .filter-item select {
-    height: 30px; padding: 0 8px; border: 1px solid var(--border-strong);
-    border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 12.5px;
-  }
-  .btn-reset-filters {
-    margin-left: auto; height: 30px; padding: 0 10px; border: 1px solid var(--border-strong);
-    border-radius: var(--radius); background: var(--surface); color: var(--text-sec);
-    font-size: 12px; cursor: pointer;
-  }
-  .btn-reset-filters:hover { color: var(--primary); border-color: var(--primary); }
-
-  /* Main Container */
-  .main { max-width: 1240px; margin: 12px auto 64px; padding: 0 16px; }
-
-  /* Brand Index Bar */
-  .brand-index-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    margin-bottom: 12px; box-shadow: var(--shadow-sm);
-  }
-  .brand-index-head {
-    padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
-    cursor: pointer; user-select: none; font-size: 13px; font-weight: 600; color: var(--text);
-  }
-  .brand-index-head span.sub { font-weight: 400; color: var(--text-sec); margin-left: 8px; font-size: 12.5px; }
-  .brand-index-body {
-    display: none; padding: 0 14px 12px; border-top: 1px solid var(--border);
-    max-height: 220px; overflow-y: auto; flex-wrap: wrap; gap: 6px; padding-top: 10px;
-  }
-  .brand-index-body.open { display: flex; }
-  .brand-chip {
-    font-size: 12px; padding: 3px 8px; border-radius: 4px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text-sec);
-    cursor: pointer; transition: all 0.12s;
-  }
-  .brand-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-
-  /* Toolbar Row */
-  .list-meta {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 10px; font-size: 12.5px; color: var(--text-sec); gap: 8px; flex-wrap: wrap;
-  }
-  .toolbar-right {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  }
-  .view-switch {
-    display: inline-flex; background: var(--surface); border: 1px solid var(--border-strong);
-    border-radius: var(--radius); overflow: hidden;
-  }
-  .vsw-btn {
-    height: 30px; padding: 0 10px; border: none; background: transparent;
-    color: var(--text-sec); font-size: 12.5px; font-weight: 500; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px; transition: all 0.12s;
-  }
-  .vsw-btn + .vsw-btn { border-left: 1px solid var(--border); }
-  .vsw-btn.active { background: var(--primary); color: #FFFFFF; }
-  .sort-select {
-    height: 30px; padding: 0 8px; border: 1px solid var(--border-strong);
-    border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 12.5px;
-  }
-  .sort-hint {
-    font-size: 12px; color: var(--text-muted); padding: 0 4px;
-  }
-
-  /* Brand Accordion Rows - Level 1: Brand (16px bold) */
-  .brand-list { display: flex; flex-direction: column; gap: 8px; }
-  .brand-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
-    transition: border-color 0.15s;
-  }
-  .brand-card:hover { border-color: var(--border-strong); }
-  .brand-card.open { border-color: var(--primary-border); }
-  .brand-row {
-    padding: 13px 16px; display: grid;
-    grid-template-columns: minmax(180px, 1.3fr) 86px minmax(220px, 1.8fr) 64px 28px;
-    align-items: center; gap: 10px; cursor: pointer; user-select: none;
-  }
-  .brand-card.open .brand-row { background: #FAFBFD; }
-  .brand-name { font-weight: 700; font-size: 16px; color: var(--text); letter-spacing: -0.01em; }
-  .brand-origin { font-size: 12px; color: var(--text-sec); }
-  .coverage-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .cov-dot {
-    display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-light);
-  }
-  .cov-dot.has { color: var(--text); font-weight: 500; }
-  .cov-dot i {
-    width: 7px; height: 7px; border-radius: 50%; display: inline-block;
-    border: 1.5px solid var(--border-strong); background: transparent;
-  }
-  .cov-dot.has i { border-color: var(--primary); background: var(--primary); }
-  .domain-pill {
-    font-size: 11.5px; padding: 2px 7px; border-radius: 4px; font-weight: 500;
-    background: var(--bg); color: var(--text-sec); border: 1px solid var(--border);
-  }
-  .domain-pill.teg { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
-  .domain-pill.cold { background: var(--sky-bg); color: var(--sky); border-color: #BAE6FD; }
-  .domain-pill.ruo { background: var(--purple-bg); color: var(--purple); border-color: #DDD6FE; }
-  .brand-count { text-align: right; font-weight: 700; color: var(--primary); font-size: 14px; }
-  .brand-expand-icon { text-align: right; color: var(--text-light); font-size: 17px; transition: transform 0.15s; }
-  .brand-card.open .brand-expand-icon { transform: rotate(45deg); color: var(--primary); }
-
-  /* Expanded Brand Body */
-  .brand-body {
-    display: none; border-top: 1px solid var(--border); background: #F8FAFC; padding: 14px 16px 16px;
-  }
-  .brand-card.open .brand-body { display: block; }
-
-  /* Quick Category Switch Bar inside Brand */
-  .brand-cat-pills {
-    display: flex; flex-wrap: wrap; gap: 6px;
-    padding-bottom: 12px; margin-bottom: 14px;
-    border-bottom: 1px dashed var(--border-strong);
-  }
-  .bcat-pill {
-    font-size: 12px; padding: 4px 10px; border-radius: 99px;
-    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-sec);
-    cursor: pointer; font-weight: 500; transition: all 0.12s;
-  }
-  .bcat-pill:hover { border-color: var(--primary); color: var(--primary); }
-  .bcat-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
-
-  /* Level 2: Category Section Header */
-  .cat-group { margin-bottom: 18px; }
-  .cat-group:last-child { margin-bottom: 0; }
-  .cat-group-title {
-    font-size: 14px; font-weight: 700; color: var(--text);
-    background: #EEF2F6;
-    border-left: 3.5px solid var(--primary);
-    padding: 6px 12px;
-    border-radius: 0 5px 5px 0;
-    margin-bottom: 8px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .cat-group-title-left { display: flex; align-items: center; gap: 6px; }
-  .cat-group-count {
-    font-size: 12px; font-weight: 600; color: var(--primary);
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 0 8px; border-radius: 10px; line-height: 20px;
-  }
-
-  /* Level 3: Product Cards */
-  .cat-items-wrap { padding-left: 12px; }
-  .prod-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    padding: 10px 13px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 5px; margin-bottom: 6px; cursor: pointer; transition: all 0.12s;
-  }
-  .prod-item:hover { border-color: var(--primary-border); background: var(--primary-soft); }
-  .prod-item.flat-card {
-    margin-bottom: 0; box-shadow: var(--shadow-sm); padding: 11px 14px;
-  }
-  .prod-item-left { min-width: 0; flex: 1; }
-  .prod-item-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
-  .prod-item-sub {
-    margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px;
-  }
-  .prod-item-spec {
-    font-size: 11.5px; color: var(--text-muted); line-height: 1.4;
-  }
-  .prod-match-snip {
-    margin-top: 5px; font-size: 12px; color: var(--text-sec);
-    background: #F8FAFC; border-left: 2px solid var(--primary-border);
-    padding: 3px 8px; border-radius: 0 4px 4px 0; line-height: 1.45;
-  }
-  .prod-item-right {
-    text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
-  }
-  .code-text { font-size: 12px; color: var(--text-sec); font-weight: 500; }
-
-  .badge {
-    display: inline-flex; align-items: center; font-size: 11px; padding: 1px 6px;
-    border-radius: 4px; font-weight: 500; white-space: nowrap;
-  }
-  .badge-brand { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); font-weight: 600; }
-  .badge-cat { background: #F1F5F9; color: var(--text-sec); }
-  .badge-reg { background: var(--blue-bg); color: var(--blue); }
-  .badge-valid { background: var(--green-bg); color: var(--green); }
-  .badge-warn { background: var(--amber-bg); color: var(--amber); }
-  .badge-ruo { background: var(--purple-bg); color: var(--purple); }
-  .badge-cold { background: var(--sky-bg); color: var(--sky); }
-  .badge-muted { background: var(--bg); color: var(--text-sec); }
-  .badge-match { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-
-  .btn-show-more {
-    margin-top: 4px; padding: 5px 12px; font-size: 12px; color: var(--primary);
-    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px;
-    cursor: pointer; font-weight: 500;
-  }
-  .btn-show-more:hover { background: var(--primary-soft); border-color: var(--primary); }
-  .btn-load-more {
-    width: 100%; padding: 10px 14px; margin-top: 4px; font-size: 13px; font-weight: 600;
-    color: var(--primary); background: var(--surface); border: 1px solid var(--primary-border);
-    border-radius: var(--radius); cursor: pointer; transition: all 0.12s;
-  }
-  .btn-load-more:hover { background: var(--primary-soft); }
-
-  /* Compare View */
-  .compare-view { display: none; }
-  .compare-view.active { display: block; }
-  .compare-selector {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px; margin-bottom: 12px;
-  }
-  .compare-selector-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  .compare-table-wrap {
-    overflow-x: auto; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
-  .compare-table th, .compare-table td {
-    padding: 10px 12px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
-    text-align: left; vertical-align: top;
-  }
-  .compare-table th { background: #F8FAFC; font-weight: 600; color: var(--text); width: 140px; }
-  .compare-table thead th { background: var(--primary-soft); color: var(--primary); }
-
-  /* Drawer */
-  .drawer-mask {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36);
-    z-index: 60; display: none; justify-content: flex-end;
-  }
-  .drawer-mask.open { display: flex; }
-  .drawer {
-    width: 580px; max-width: 100vw; height: 100vh; height: 100dvh; background: var(--surface);
-    box-shadow: var(--shadow-lg); display: flex; flex-direction: column;
-    animation: slideIn 0.18s ease-out;
-  }
-  @keyframes slideIn { from { transform: translateX(24px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
-  .drawer-head {
-    padding: 14px 18px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-  }
-  .drawer-head-left { min-width: 0; flex: 1; }
-  .drawer-top-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-  .drawer-title { font-size: 16.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
-  .drawer-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .drawer-back-prev {
-    display: none; border: 1px solid var(--primary-border); background: var(--primary-soft); color: var(--primary);
-    border-radius: 5px; padding: 4px 9px; font-size: 12.5px; font-weight: 500; cursor: pointer;
-  }
-  .drawer-back-prev.show { display: inline-flex; align-items: center; }
-  .drawer-close {
-    border: 1px solid var(--border); background: var(--bg); color: var(--text-sec);
-    border-radius: 5px; padding: 4px 10px; font-size: 13px; cursor: pointer; flex-shrink: 0;
-  }
-  .drawer-tabs {
-    display: flex; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--border);
-    background: #FAFBFD; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
-  }
-  .drawer-tabs::-webkit-scrollbar { display: none; }
-  .drawer-tab {
-    flex-shrink: 0; padding: 5px 11px; border-radius: 5px; border: 1px solid var(--border);
-    background: var(--surface); color: var(--text-sec); font-size: 12.5px; font-weight: 500;
-    cursor: pointer; white-space: nowrap; transition: all 0.15s;
-  }
-  .drawer-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .drawer-swipe-hint {
-    display: none; text-align: center; font-size: 11px; color: var(--text-light);
-    background: #FAFBFD; padding: 3px 0 5px; border-bottom: 1px solid var(--border);
-  }
-  .drawer-body {
-    flex: 1; overflow-y: auto; padding: 16px 18px;
-    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-  }
-  .drawer-body-inner { animation: tabFade 0.14s ease-out; }
-  @keyframes tabFade { from { opacity: 0.45; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-  .kv-row {
-    display: grid; grid-template-columns: 132px 1fr; gap: 10px;
-    padding: 8px 0; border-bottom: 1px solid #F1F5F9; font-size: 13px;
-  }
-  .kv-key { color: var(--text-sec); font-weight: 500; }
-  .kv-val { color: var(--text); word-break: break-word; white-space: pre-wrap; }
-  .copy-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 8px 12px; margin-bottom: 12px; gap: 8px;
-  }
-  .btn-copy {
-    padding: 4px 10px; border-radius: 4px; border: 1px solid var(--primary);
-    background: var(--surface); color: var(--primary); font-size: 12px; font-weight: 500;
-    cursor: pointer; white-space: nowrap;
-  }
-  .btn-copy:hover { background: var(--primary); color: #fff; }
-  .pair-banner {
-    padding: 10px 12px; border-radius: var(--radius); margin-bottom: 14px;
-    border: 1px solid var(--border); background: #F8FAFC;
-  }
-  .pair-banner.dedicated { background: #FFFBEB; border-color: #FDE68A; }
-  .pair-banner.open { background: #ECFDF5; border-color: #A7F3D0; }
-  .pair-banner-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
-  .pair-banner-desc { font-size: 12px; color: var(--text-sec); }
-  .pair-section { margin-bottom: 16px; }
-  .pair-header {
-    font-size: 13px; font-weight: 700; color: var(--text);
-    background: #EEF2F6; border-left: 3px solid var(--primary);
-    padding: 5px 10px; border-radius: 0 4px 4px 0;
-    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
-  }
-  .pair-subcat {
-    font-size: 12px; font-weight: 600; color: var(--primary);
-    margin: 10px 0 5px 4px;
-  }
-
-  /* Mobile Bottom Nav */
-  .mobile-nav {
-    display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-    background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
-    border-top: 1px solid var(--border); padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
-    gap: 8px;
-  }
-  .mobile-nav-btn {
-    flex: 1; height: 38px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-sec); font-size: 12.5px; font-weight: 500;
-    display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
-  }
-  .mobile-nav-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-
-  @media (max-width: 768px) {
-    .header-inner { padding: 8px 12px; gap: 8px; }
-    .brand-title { font-size: 15.5px; }
-    .brand-sub { display: none; }
-    .search-box input { font-size: 16px; }
-    .tabs-bar { padding: 0 12px 8px; }
-    .qc-hint { display: none; }
-    .main { padding: 0 10px; margin-bottom: 76px; }
-    .brand-row {
-      grid-template-columns: 1fr auto 22px;
-      grid-template-rows: auto auto;
-      gap: 4px 8px; padding: 11px 12px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>临床输血产品检索目录</title>
+  <style>
+    :root {
+      --bg: #f5f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f4c5c;
+      --primary-light: #e6f0f2;
+      --primary-hover: #0a3844;
+      --accent: #1d6f82;
+      --mark-bg: #fef08a;
+      --mark-text: #854d0e;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-drawer: -4px 0 24px rgba(15, 23, 42, 0.14);
     }
-    .brand-name { grid-column: 1 / 2; font-size: 15px; }
-    .brand-origin { display: none; }
-    .brand-count { grid-column: 2 / 3; grid-row: 1 / 2; font-size: 13.5px; }
-    .brand-expand-icon { grid-column: 3 / 4; grid-row: 1 / 2; }
-    .coverage-wrap { grid-column: 1 / 4; grid-row: 2 / 3; gap: 6px; }
-    .brand-body { padding: 10px 10px 12px; }
-    .cat-items-wrap { padding-left: 8px; }
-    .prod-item { flex-direction: column; align-items: flex-start; gap: 5px; }
-    .prod-item-right { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
-    .drawer-head { padding: 12px 14px; }
-    .drawer-title { font-size: 15.5px; }
-    .drawer-tabs { padding: 8px 12px; gap: 5px; }
-    .drawer-tab { padding: 5px 8px; font-size: 12px; }
-    .drawer-swipe-hint { display: block; }
-    .drawer-body { padding: 12px 14px 28px; }
-    .kv-row { grid-template-columns: 102px 1fr; }
-    .mobile-nav { display: flex; }
-  }
-</style>
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部导航区 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title-box {
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid #bfd7dd;
+      border-radius: 6px;
+    }
+
+    .site-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 搜索框：16px 防 iOS/微信自动放大 */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 13px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input::placeholder {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.1);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: #cbd5e1;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show {
+      display: flex;
+    }
+
+    /* 板块标签栏 */
+    .domain-tabs {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .domain-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .tab-count {
+      margin-left: 4px;
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    /* 主容器 */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px 48px;
+    }
+
+    /* 品牌快速索引折叠栏 */
+    .index-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .index-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+    }
+
+    .index-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .index-meta {
+      margin-left: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .index-toggle-icon {
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: transform 0.2s;
+    }
+
+    .index-box.open .index-toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    .index-body {
+      display: none;
+      padding: 4px 14px 12px;
+      border-top: 1px solid var(--border);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .index-box.open .index-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+    }
+
+    .brand-chip {
+      padding: 3px 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .brand-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .brand-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 工具过滤条 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stats-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    .filter-select {
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .active-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid #bfd7dd;
+      border-radius: 7px;
+    }
+
+    .active-brand-pill button {
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .view-btn {
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 品牌卡片列表（开放文字划选复制） */
+    .brand-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .brand-row:hover {
+      background: #fafcfd;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* 允许划选复制品牌名 */
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-word;
+    }
+
+    .origin-tag {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 1px 6px;
+      background: var(--surface-subtle);
+      border-radius: 4px;
+      user-select: none;
+    }
+
+    .origin-tag.imp {
+      color: #0369a1;
+      background: #f0f9ff;
+    }
+
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .cat-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .cat-dot-item::before {
+      content: "• ";
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .pill-blood { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+    .pill-coag { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+    .pill-ruo { color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe; }
+    .pill-prp-clin { color: #0f4c5c; background: #e6f0f2; border-color: #bfd7dd; }
+    .pill-prp-kit { color: #9a3412; background: #fff7ed; border-color: #fed7aa; }
+    .pill-prp-station { color: #1e40af; background: #eff6ff; border-color: #bfdbfe; }
+    .pill-cold { color: #0e7490; background: #ecfeff; border-color: #a5f3fc; }
+
+    .brand-count-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      min-width: 22px;
+      text-align: right;
+      user-select: none;
+    }
+
+    .brand-expand-icon {
+      font-size: 16px;
+      color: #94a3b8;
+      width: 18px;
+      text-align: center;
+      user-select: none;
+      transition: transform 0.18s;
+    }
+
+    .brand-card.expanded .brand-expand-icon {
+      transform: rotate(45deg);
+      color: var(--primary);
+    }
+
+    /* 展开后的产品列表 */
+    .brand-products {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: #fbfcfd;
+      padding: 10px 14px 12px;
+    }
+
+    .brand-card.expanded .brand-products {
+      display: block;
+    }
+
+    .sub-cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sub-cat-pill {
+      padding: 3px 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sub-cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .prod-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 8px;
+    }
+
+    .prod-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .prod-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 76, 92, 0.08);
+    }
+
+    .prod-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 开放产品名称划选复制 */
+    .prod-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-word;
+    }
+
+    .prod-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    .mini-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .mini-badge.ded {
+      color: #7c2d12;
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .mini-badge.open {
+      color: #065f46;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .mini-badge.warn {
+      color: #b45309;
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .mini-badge.exp {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .prod-meta-line {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-all;
+    }
+
+    .prod-snippet {
+      margin-top: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #f8fafc;
+      border-left: 2px solid var(--accent);
+      border-radius: 0 4px 4px 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* 按产品平铺视图 */
+    .flat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 9px;
+    }
+
+    .flat-brand-line {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--primary);
+      margin-bottom: 3px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* 右侧详情抽屉 */
+    .drawer-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.36);
+      display: none;
+    }
+
+    .drawer-mask.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(560px, 100vw);
+      background: #ffffff;
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .drawer-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-word;
+    }
+
+    .drawer-close {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .drawer-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 500;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* 一键复制工具栏 */
+    .copy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .drawer-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 0 16px;
+    }
+
+    .d-tab {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .d-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 32px;
+    }
+
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .kv-table tr {
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .kv-table th {
+      width: 128px;
+      padding: 9px 8px 9px 0;
+      text-align: left;
+      vertical-align: top;
+      font-weight: 500;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .kv-table td {
+      padding: 9px 0;
+      color: var(--text);
+      word-break: break-word;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .nmpa-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .rel-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 12px 0 8px;
+    }
+
+    .rel-item {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      background: #ffffff;
+    }
+
+    .rel-item:hover {
+      border-color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 90;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 680px) {
+      .brand-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 11px 13px;
+      }
+      .brand-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .cat-dots {
+        display: none;
+      }
+      .prod-list, .flat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<header class="header">
-  <div class="header-inner">
-    <div class="brand-title-wrap" id="homeLogo" title="点击回到主页">
-      <div class="brand-title">临床输血产品检索目录 <span class="ver-tag mono" id="verTag">v3.1</span></div>
-      <div class="brand-sub">NMPA 持证备案 · 参比室试剂 · 冷链运输</div>
-    </div>
-    <div class="search-group">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="搜索产品、品牌、证号、型号（支持空格多词组合，如：麦科田 抗人球）" autocomplete="off">
-        <button class="search-clear" id="searchClear" title="清空">×</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="brand-title-box" id="homeResetBtn" title="点击重置筛选并返回首页">
+        <div class="title-line">
+          <h1 class="site-title">临床输血产品检索目录</h1>
+          <span class="ver-badge" id="verTag">v3.2</span>
+        </div>
+        <div class="site-sub">NMPA 持证备案 · 参比室试剂 · 单采与PRP · 冷链运输</div>
       </div>
-      <button class="btn-filter-toggle" id="filterToggle">
-        <span>筛选</span>
-        <span class="filter-badge" id="filterBadge">0</span>
-      </button>
-    </div>
-  </div>
 
-  <div class="tabs-bar" id="domainTabs">
-    <button class="tab-btn active" data-tab="all">全部产品</button>
-    <button class="tab-btn" data-tab="blood">🩸 血型与相容性</button>
-    <button class="tab-btn" data-tab="teg">🧪 凝血与血小板</button>
-    <button class="tab-btn" data-tab="ruo">🧬 稀有血清与RUO</button>
-    <button class="tab-btn" data-tab="cold">❄️ 血站冷链与冷媒</button>
-    <button class="tab-btn" data-tab="compare">⚖️ 横向对比</button>
-    <span class="qc-hint">📋 质控参考（待导入）</span>
-  </div>
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="搜索产品、品牌、证号、型号（支持空格多词组合，如：麦科田 抗人球）"
+          autocomplete="off"
+        />
+        <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索">×</button>
+      </div>
+    </div>
 
-  <div class="filter-panel" id="filterPanel">
-    <div class="filter-item">
-      <label>监管类别</label>
-      <select id="regFilter">
-        <option value="all">全部类别</option>
-        <option value="三类">三类医疗器械</option>
-        <option value="二类">二类医疗器械</option>
-        <option value="一类备案">一类备案</option>
-        <option value="药品">国药准字(药品)</option>
-        <option value="RUO">科研/参比室 RUO</option>
-        <option value="非械字号">非械字号冷链</option>
-      </select>
-    </div>
-    <div class="filter-item">
-      <label>国产/进口</label>
-      <select id="originFilter">
-        <option value="all">国产及进口</option>
-        <option value="国产">仅看国产</option>
-        <option value="进口">仅看进口</option>
-      </select>
-    </div>
-    <div class="filter-item">
-      <label>效期状态</label>
-      <select id="statusFilter">
-        <option value="all">全部效期</option>
-        <option value="有效">🟢 有效</option>
-        <option value="1年内临期">🟡 1年内临期</option>
-      </select>
-    </div>
-    <button class="btn-reset-filters" id="resetFilters">重置全部条件</button>
+    <!-- 严格按指定顺序排列的 8 个板块页签 -->
+    <nav class="domain-tabs" id="domainTabs" aria-label="产品领域切换">
+      <button class="tab-btn active" data-tab="all">全部产品<span class="tab-count" id="cnt-all"></span></button>
+      <button class="tab-btn" data-tab="blood">🩸 血型与相容性<span class="tab-count" id="cnt-blood"></span></button>
+      <button class="tab-btn" data-tab="coag">🧪 凝血与血小板<span class="tab-count" id="cnt-coag"></span></button>
+      <button class="tab-btn" data-tab="ruo">🧬 稀有血清与RUO<span class="tab-count" id="cnt-ruo"></span></button>
+      <button class="tab-btn" data-tab="prp_clin">💉 临床单采与治疗<span class="tab-count" id="cnt-prp_clin"></span></button>
+      <button class="tab-btn" data-tab="prp_kit">💉 临床PRP制备套盒<span class="tab-count" id="cnt-prp_kit"></span></button>
+      <button class="tab-btn" data-tab="prp_station">💉 血站成分采集<span class="tab-count" id="cnt-prp_station"></span></button>
+      <button class="tab-btn" data-tab="cold">❄️ 血站冷链与冷媒<span class="tab-count" id="cnt-cold"></span></button>
+    </nav>
   </div>
 </header>
 
-<main class="main">
-  <div id="catalogView">
-    <div class="brand-index-card" id="brandIndexCard">
-      <div class="brand-index-head" id="brandIndexToggle">
-        <div>品牌快速索引 <span class="sub" id="brandIndexCount"></span></div>
-        <span id="brandIndexArrow">+</span>
+<main class="main-container">
+  <!-- 品牌快速索引 -->
+  <section class="index-box" id="brandIndexBox">
+    <div class="index-header" id="brandIndexToggle">
+      <div>
+        <span class="index-title">品牌快速索引</span>
+        <span class="index-meta" id="indexBrandCount">0 个品牌</span>
       </div>
-      <div class="brand-index-body" id="brandIndexBody"></div>
+      <span class="index-toggle-icon">▼</span>
+    </div>
+    <div class="index-body" id="brandIndexBody"></div>
+  </section>
+
+  <!-- 过滤与视图切换 -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="stats-text" id="statsText">正在加载数据...</span>
+      <select id="originFilter" class="filter-select" aria-label="国产/进口筛选">
+        <option value="all">国产/进口：全部</option>
+        <option value="国产">仅国产</option>
+        <option value="进口">仅进口</option>
+      </select>
+      <select id="statusFilter" class="filter-select" aria-label="效期状态筛选">
+        <option value="all">效期：全部</option>
+        <option value="有效">有效</option>
+        <option value="1年内临期">1年内临期</option>
+        <option value="无固定效期/见说明">无固定效期/备案</option>
+      </select>
+      <select id="pairFilter" class="filter-select" aria-label="配套属性筛选">
+        <option value="all">配套：全部</option>
+        <option value="dedicated">专机专用</option>
+        <option value="open">通用开放</option>
+      </select>
+      <span id="selectedBrandWrap"></span>
     </div>
 
-    <div class="list-meta">
-      <div id="resultSummary">正在加载目录数据...</div>
-      <div class="toolbar-right">
-        <div class="view-switch" id="viewSwitch">
-          <button class="vsw-btn active" data-view="brand">🏢 按品牌</button>
-          <button class="vsw-btn" data-view="product">📦 按产品</button>
-        </div>
-        <select class="sort-select" id="sortSelect">
-          <option value="coverage">按产线覆盖与产品数</option>
-          <option value="count">按产品总数降序</option>
-          <option value="pinyin">按拼音首字母</option>
-        </select>
-        <span class="sort-hint" id="sortHint" style="display:none;">按相关度排序</span>
-      </div>
-    </div>
-
-    <div class="brand-list" id="brandList">
-      <div style="text-align:center;padding:48px 16px;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:6px;">
-        正在加载最新产品目录数据...
-      </div>
+    <div class="view-switch">
+      <button type="button" class="view-btn active" id="viewBrandBtn">🏢 按品牌</button>
+      <button type="button" class="view-btn" id="viewProdBtn">📦 按产品</button>
     </div>
   </div>
 
-  <div class="compare-view" id="compareView">
-    <div class="compare-selector">
-      <div style="font-weight:600; font-size:14px;">⚖️ 多品牌横向能力对比（选择 2～4 个品牌）</div>
-      <div class="compare-selector-row" id="compareSelects"></div>
-    </div>
-    <div class="compare-table-wrap" id="compareTableWrap"></div>
-  </div>
+  <!-- 主列表区 -->
+  <div id="contentArea"></div>
 </main>
 
-<div class="drawer-mask" id="drawerMask">
-  <div class="drawer" id="drawer">
-    <div class="drawer-head">
-      <div class="drawer-head-left">
-        <div class="drawer-top-meta" id="drawerMeta"></div>
-        <div class="drawer-title" id="drawerTitle"></div>
-      </div>
-      <div class="drawer-actions">
-        <button class="drawer-back-prev" id="drawerBackPrev">← 上一个</button>
-        <button class="drawer-close" id="drawerClose">关闭 ×</button>
-      </div>
+<!-- 详情抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="detailDrawer" aria-hidden="true">
+  <div class="drawer-header">
+    <div class="drawer-top-bar">
+      <h2 class="drawer-title" id="drawerTitle">产品详情</h2>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="关闭详情">×</button>
     </div>
-    <div class="drawer-tabs" id="drawerTabs">
-      <button class="drawer-tab active" data-dtab="core">核心证照/型号</button>
-      <button class="drawer-tab" data-dtab="pair">配套产品</button>
-      <button class="drawer-tab" data-dtab="purpose">预期用途与组成</button>
-      <button class="drawer-tab" data-dtab="source">变更与来源</button>
+    <div class="drawer-sub" id="drawerBrandSub"></div>
+    <div class="copy-bar">
+      <button type="button" class="copy-btn" id="copyNameBtn">📋 复制产品名</button>
+      <button type="button" class="copy-btn" id="copyBrandBtn">🏢 复制厂家名</button>
+      <button type="button" class="copy-btn" id="copyCodeBtn">🔖 复制证号</button>
     </div>
-    <div class="drawer-swipe-hint">← 左右滑动内容区可切换标签 →</div>
-    <div class="drawer-body" id="drawerBody"></div>
   </div>
-</div>
+  <div class="drawer-tabs" id="drawerTabs">
+    <button type="button" class="d-tab active" data-dtab="core">核心参数</button>
+    <button type="button" class="d-tab" data-dtab="full">药监局全表</button>
+    <button type="button" class="d-tab" data-dtab="related">同品牌配套</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
 
-<nav class="mobile-nav" id="mobileNav">
-  <button class="mobile-nav-btn active" data-mtab="all">🩸 目录检索</button>
-  <button class="mobile-nav-btn" data-mtab="compare">⚖️ 品牌对比</button>
-  <button class="mobile-nav-btn" data-mtab="cold_ruo">❄️ 冷链与稀有</button>
-</nav>
+<div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION = '3.1';
-let DB = [];
+  const UI_VERSION = '3.2';
 
-const DRAWER_TAB_ORDER = ['core', 'pair', 'purpose', 'source'];
+  const DOMAIN_META = {
+    blood:       { icon: '🩸', name: '血型与相容性', short: '血型', cls: 'pill-blood', order: 1 },
+    coag:        { icon: '🧪', name: '凝血与血小板', short: '凝血', cls: 'pill-coag', order: 2 },
+    ruo:         { icon: '🧬', name: '稀有血清与RUO', short: 'RUO', cls: 'pill-ruo', order: 3 },
+    prp_clin:    { icon: '💉', name: '临床单采与治疗', short: '临床单采', cls: 'pill-prp-clin', order: 4 },
+    prp_kit:     { icon: '💉', name: '临床PRP制备套盒', short: 'PRP套盒', cls: 'pill-prp-kit', order: 5 },
+    prp_station: { icon: '💉', name: '血站成分采集', short: '血站成分', cls: 'pill-prp-station', order: 6 },
+    cold:        { icon: '❄️', name: '血站冷链与冷媒', short: '冷链', cls: 'pill-cold', order: 7 }
+  };
 
-const state = {
-  tab: 'all',
-  q: '',
-  reg: 'all',
-  origin: 'all',
-  status: 'all',
-  sort: 'coverage',
-  viewMode: 'brand', // 'brand' | 'product'
-  manualViewOverride: false,
-  productLimit: 50,
-  openBrands: new Set(),
-  brandCatFilter: {},
-  expandedCats: new Set(),
-  compareBrands: ['麦科田', '奥森多/Ortho', '伯乐/Bio-Rad', ''],
-  activeRecord: null,
-  drawerTab: 'core',
-  drawerStack: []
-};
+  const CAT_SHORT = {
+    '血型与配血仪器': '仪器',
+    '血型检测卡': '检测卡',
+    '试剂红细胞': '红细胞',
+    '液体抗血清/其他试剂': '抗血清',
+    '室内质控品': '质控',
+    '配套介质/稀释液': '稀释液',
+    '滤器/耗材': '滤器耗材',
+    '血栓弹力图(TEG/ROTEM)': 'TEG/ROTEM',
+    '血小板免疫学': '血小板',
+    '稀有血清与RUO': '稀有血清',
+    '临床单采与治疗设备/耗材': '临床单采',
+    '临床PRP制备套盒': 'PRP套盒',
+    '血站成分采集与处理设备/耗材': '血站成分',
+    '储血冷链与处理设备': '冷链设备',
+    '血站运输箱与冷媒': '运输箱/冷媒'
+  };
 
-const CAT_ORDER = [
-  '血型与配血仪器',
-  '血型检测卡',
-  '试剂红细胞',
-  '室内质控品',
-  '液体抗血清/其他试剂',
-  '配套介质/稀释液',
-  '血栓弹力图(TEG/ROTEM)',
-  '血小板免疫学',
-  '稀有血清与RUO',
-  '储血冷链与处理设备',
-  '血站运输箱与冷媒'
-];
-
-const BLOOD_MODULES = [
-  { key: '血型与配血仪器', label: '仪器' },
-  { key: '血型检测卡', label: '检测卡' },
-  { key: '试剂红细胞', label: '红细胞' },
-  { key: '室内质控品', label: '质控' },
-  { key: '配套介质/稀释液', label: '稀释液' }
-];
-
-const CAT_ICONS = {
-  '血型与配血仪器': '🔬',
-  '血型检测卡': '🩸',
-  '试剂红细胞': '🔴',
-  '液体抗血清/其他试剂': '🧪',
-  '室内质控品': '🎯',
-  '配套介质/稀释液': '💧',
-  '血栓弹力图(TEG/ROTEM)': '📈',
-  '血小板免疫学': '🧫',
-  '储血冷链与处理设备': '🧊',
-  '稀有血清与RUO': '🧬',
-  '血站运输箱与冷媒': '❄️'
-};
-
-const CAT_SHORT = {
-  '血型与配血仪器': '仪器',
-  '血型检测卡': '检测卡',
-  '试剂红细胞': '红细胞',
-  '室内质控品': '质控品',
-  '液体抗血清/其他试剂': '抗血清',
-  '配套介质/稀释液': '稀释液/缓冲液',
-  '血栓弹力图(TEG/ROTEM)': 'TEG凝血',
-  '血小板免疫学': '血小板免疫',
-  '稀有血清与RUO': '稀有/RUO',
-  '储血冷链与处理设备': '冷链设备',
-  '血站运输箱与冷媒': '运输箱/冷媒'
-};
-
-function catRank(c) {
-  const i = CAT_ORDER.indexOf(c);
-  return i === -1 ? 99 : i;
-}
-
-function esc(s) {
-  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-function getQueryTerms() {
-  return state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-function escapeRegExp(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function hl(text, terms) {
-  const safe = esc(text);
-  if (!terms || !terms.length || !safe) return safe;
-  const pattern = terms.map(t => escapeRegExp(esc(t))).filter(Boolean).join('|');
-  if (!pattern) return safe;
-  return safe.replace(new RegExp('(' + pattern + ')', 'gi'), '<mark class="hl">$1</mark>');
-}
-
-function copyTextSafe(text, onDone) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
-  } else {
-    fallbackCopy(text, onDone);
-  }
-}
-function fallbackCopy(text, onDone) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.focus();
-  ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
-  document.body.removeChild(ta);
-  onDone();
-}
-
-function getFiltered() {
-  const terms = getQueryTerms();
-  return DB.filter(r => {
-    if (state.tab === 'blood' && r.dom !== 'blood') return false;
-    if (state.tab === 'teg' && r.dom !== 'teg') return false;
-    if (state.tab === 'ruo' && r.dom !== 'ruo') return false;
-    if (state.tab === 'cold' && r.dom !== 'cold') return false;
-    if (state.tab === 'cold_ruo' && r.dom !== 'cold' && r.dom !== 'ruo') return false;
-    if (state.reg !== 'all' && !r.reg.includes(state.reg)) return false;
-    if (state.origin !== 'all' && !r.o.includes(state.origin)) return false;
-    if (state.status !== 'all' && r.st !== state.status) return false;
-    if (terms.length) {
-      const hay = (r.b + ' ' + r.n + ' ' + r.c + ' ' + r.sp + ' ' + r.al + ' ' + r.pu + ' ' + r.cat + ' ' + (r.md || []).join(' ')).toLowerCase();
-      for (const t of terms) {
-        if (!hay.includes(t)) return false;
-      }
-    }
-    return true;
-  });
-}
-
-function scoreRecord(r, terms) {
-  if (!terms.length) return 0;
-  let score = 0;
-  const code = (r.c || '').toLowerCase();
-  const name = (r.n || '').toLowerCase();
-  const brand = (r.b || '').toLowerCase();
-  const spec = (r.sp || '').toLowerCase();
-  const alias = (r.al || '').toLowerCase();
-  const cat = (r.cat || '').toLowerCase();
-  const purpose = (r.pu || '').toLowerCase();
-  const models = (r.md || []).join(' ').toLowerCase();
-
-  for (const t of terms) {
-    if (code === t) score += 200;
-    else if (code.includes(t)) score += 110;
-    if (models.includes(t)) score += 100;
-    if (name.includes(t)) {
-      score += 65;
-      if (name.startsWith(t)) score += 20;
-    }
-    if (alias.includes(t) || cat.includes(t)) score += 40;
-    if (brand.includes(t)) score += 30;
-    if (spec.includes(t)) score += 20;
-    if (purpose.includes(t)) score += 10;
-  }
-  return score;
-}
-
-function extractPurposeSnippet(pu, terms) {
-  if (!pu || !terms.length) return '';
-  const low = pu.toLowerCase();
-  let pos = -1;
-  for (const t of terms) {
-    const idx = low.indexOf(t);
-    if (idx !== -1 && (pos === -1 || idx < pos)) pos = idx;
-  }
-  if (pos === -1) return '';
-  const start = Math.max(0, pos - 22);
-  const end = Math.min(pu.length, pos + 70);
-  return (start > 0 ? '…' : '') + pu.slice(start, end) + (end < pu.length ? '…' : '');
-}
-
-function groupByBrand(list) {
-  const map = new Map();
-  list.forEach(r => {
-    if (!map.has(r.b)) map.set(r.b, []);
-    map.get(r.b).push(r);
-  });
-  const arr = [];
-  map.forEach((items, brand) => {
-    const origins = [...new Set(items.map(x => x.o).filter(Boolean))].join('、');
-    const cats = new Set(items.map(x => x.cat));
-    const bloodCov = BLOOD_MODULES.filter(m => cats.has(m.key)).length;
-    const domCounts = { blood: 0, teg: 0, cold: 0, ruo: 0 };
-    items.forEach(x => { if (domCounts[x.dom] !== undefined) domCounts[x.dom]++; });
-    arr.push({ brand, items, origins, cats, bloodCov, domCounts, count: items.length });
-  });
-  if (state.sort === 'coverage') {
-    arr.sort((a, b) => (b.bloodCov - a.bloodCov) || (b.count - a.count) || a.brand.localeCompare(b.brand, 'zh-CN'));
-  } else if (state.sort === 'count') {
-    arr.sort((a, b) => (b.count - a.count) || a.brand.localeCompare(b.brand, 'zh-CN'));
-  } else {
-    arr.sort((a, b) => a.brand.localeCompare(b.brand, 'zh-CN'));
-  }
-  return arr;
-}
-
-function renderStatusBadge(st) {
-  if (st === '有效') return '<span class="badge badge-valid">🟢 有效</span>';
-  if (st === '1年内临期') return '<span class="badge badge-warn">🟡 1年内临期</span>';
-  return '';
-}
-
-function renderRegBadge(reg) {
-  if (reg.includes('RUO')) return `<span class="badge badge-ruo">${esc(reg)}</span>`;
-  if (reg.includes('冷链')) return `<span class="badge badge-cold">${esc(reg)}</span>`;
-  return `<span class="badge badge-reg">${esc(reg)}</span>`;
-}
-
-function syncViewControls(terms) {
-  document.querySelectorAll('#viewSwitch .vsw-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === state.viewMode);
-  });
-  const isProduct = state.viewMode === 'product';
-  document.getElementById('brandIndexCard').style.display = isProduct ? 'none' : 'block';
-  document.getElementById('sortSelect').style.display = isProduct ? 'none' : 'inline-block';
-  const hint = document.getElementById('sortHint');
-  if (isProduct) {
-    hint.style.display = 'inline-block';
-    hint.textContent = terms.length ? '按相关度排序' : '按品类排序';
-  } else {
-    hint.style.display = 'none';
-  }
-}
-
-function renderCatalog() {
-  const list = getFiltered();
-  const terms = getQueryTerms();
-  const groups = groupByBrand(list);
-
-  // Smart auto-switch when user hasn't manually overridden view mode for current query
-  if (!state.manualViewOverride) {
-    if (!terms.length) {
-      state.viewMode = 'brand';
-    } else {
-      const isPureBrandSearch = list.length > 0 && list.every(r => terms.every(t => r.b.toLowerCase().includes(t)));
-      state.viewMode = isPureBrandSearch ? 'brand' : 'product';
-    }
-  }
-  syncViewControls(terms);
-
-  document.getElementById('resultSummary').textContent = `共 ${list.length} / ${DB.length} 条产品 · ${groups.length} 个品牌`;
-  document.getElementById('brandIndexCount').textContent = `${groups.length} 个品牌`;
-
-  let fc = 0;
-  if (state.reg !== 'all') fc++;
-  if (state.origin !== 'all') fc++;
-  if (state.status !== 'all') fc++;
-  const fb = document.getElementById('filterBadge');
-  fb.textContent = fc;
-  fb.classList.toggle('show', fc > 0);
-  document.getElementById('filterToggle').classList.toggle('active', fc > 0 || document.getElementById('filterPanel').classList.contains('open'));
-
-  const container = document.getElementById('brandList');
-  if (!list.length) {
-    document.getElementById('brandIndexBody').innerHTML = '';
-    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:6px;">未找到匹配的产品，请尝试调整关键词或重置筛选条件。</div>';
-    return;
-  }
-
-  // Product Flat View (relevance ranked + highlighted + paginated)
-  if (state.viewMode === 'product') {
-    const sorted = [...list];
-    if (terms.length) {
-      sorted.sort((a, b) => (scoreRecord(b, terms) - scoreRecord(a, terms)) || (catRank(a.cat) - catRank(b.cat)) || a.b.localeCompare(b.b, 'zh-CN'));
-    } else {
-      sorted.sort((a, b) => (catRank(a.cat) - catRank(b.cat)) || a.b.localeCompare(b.b, 'zh-CN'));
-    }
-    const visible = sorted.slice(0, state.productLimit);
-    let html = visible.map(it => {
-      const mainHay = (it.b + ' ' + it.n + ' ' + it.c + ' ' + it.sp).toLowerCase();
-      const matchedInMain = !terms.length || terms.every(t => mainHay.includes(t));
-      const snip = (!matchedInMain && it.pu) ? extractPurposeSnippet(it.pu, terms) : '';
-      return `<div class="prod-item flat-card" data-id="${it.id}">
-        <div class="prod-item-left">
-          <div class="prod-item-name">${hl(it.n, terms)}</div>
-          <div class="prod-item-sub">
-            <span class="badge badge-brand">${hl(it.b, terms)}</span>
-            <span class="badge badge-cat">${CAT_ICONS[it.cat] || '📄'} ${esc(CAT_SHORT[it.cat] || it.cat)}</span>
-            ${renderRegBadge(it.reg)}
-            ${it.sp ? `<span class="prod-item-spec">${hl(it.sp, terms)}</span>` : ''}
-          </div>
-          ${snip ? `<div class="prod-match-snip">用途匹配：${hl(snip, terms)}</div>` : ''}
-        </div>
-        <div class="prod-item-right">
-          <span class="code-text mono">${hl(it.c, terms)}</span>
-          ${renderStatusBadge(it.st)}
-        </div>
-      </div>`;
-    }).join('');
-    if (sorted.length > visible.length) {
-      html += `<button class="btn-load-more" id="loadMoreProducts">加载更多产品（已显示 ${visible.length} / ${sorted.length} 条）</button>`;
-    }
-    container.innerHTML = html;
-    return;
-  }
-
-  // Brand Accordion View
-  const idxBody = document.getElementById('brandIndexBody');
-  idxBody.innerHTML = groups.map(g =>
-    `<button class="brand-chip" data-jump="${esc(g.brand)}">${esc(g.brand)} (${g.count})</button>`
-  ).join('');
-
-  container.innerHTML = groups.map(g => {
-    const isOpen = state.openBrands.has(g.brand) || (terms.length > 0 && groups.length <= 5);
-    let covHtml = '';
-    if (g.bloodCov > 0) {
-      covHtml = BLOOD_MODULES.map(m =>
-        `<span class="cov-dot ${g.cats.has(m.key) ? 'has' : ''}"><i></i>${m.label}</span>`
-      ).join('');
-      if (g.domCounts.teg > 0) covHtml += `<span class="domain-pill teg">🧪 凝血 · ${g.domCounts.teg}</span>`;
-      if (g.domCounts.ruo > 0) covHtml += `<span class="domain-pill ruo">🧬 RUO · ${g.domCounts.ruo}</span>`;
-    } else {
-      const pills = [];
-      if (g.domCounts.teg > 0) pills.push(`<span class="domain-pill teg">🧪 凝血与血小板 · ${g.domCounts.teg}</span>`);
-      if (g.domCounts.cold > 0) pills.push(`<span class="domain-pill cold">❄️ 血站冷链与设备 · ${g.domCounts.cold}</span>`);
-      if (g.domCounts.ruo > 0) pills.push(`<span class="domain-pill ruo">🧬 稀有血清/RUO · ${g.domCounts.ruo}</span>`);
-      if (g.domCounts.blood > 0) pills.push(`<span class="domain-pill">🩸 输血试剂 · ${g.domCounts.blood}</span>`);
-      covHtml = pills.join('');
-    }
-
-    let bodyHtml = '';
-    if (isOpen) {
-      const byCat = new Map();
-      g.items.forEach(item => {
-        if (!byCat.has(item.cat)) byCat.set(item.cat, []);
-        byCat.get(item.cat).push(item);
-      });
-      const sortedCats = [...byCat.keys()].sort((a, b) => catRank(a) - catRank(b));
-      const activeCat = state.brandCatFilter[g.brand] || 'all';
-
-      if (sortedCats.length >= 2) {
-        bodyHtml += `<div class="brand-cat-pills">
-          <button class="bcat-pill ${activeCat === 'all' ? 'active' : ''}" data-bbrand="${esc(g.brand)}" data-bcat="all">全部 (${g.count})</button>
-          ${sortedCats.map(cn => `
-            <button class="bcat-pill ${activeCat === cn ? 'active' : ''}" data-bbrand="${esc(g.brand)}" data-bcat="${esc(cn)}">
-              ${CAT_ICONS[cn] || '📄'} ${esc(CAT_SHORT[cn] || cn)} (${byCat.get(cn).length})
-            </button>
-          `).join('')}
-        </div>`;
-      }
-
-      const catsToShow = activeCat === 'all' ? sortedCats : sortedCats.filter(c => c === activeCat);
-      catsToShow.forEach(catName => {
-        const cItems = byCat.get(catName);
-        const expKey = g.brand + '||' + catName;
-        const showAll = activeCat !== 'all' || state.expandedCats.has(expKey) || cItems.length <= 4;
-        const visible = showAll ? cItems : cItems.slice(0, 4);
-        bodyHtml += `<div class="cat-group">
-          <div class="cat-group-title">
-            <div class="cat-group-title-left">${CAT_ICONS[catName] || '📄'} ${esc(catName)}</div>
-            <span class="cat-group-count mono">${cItems.length}</span>
-          </div>
-          <div class="cat-items-wrap">
-            ${visible.map(it => `
-              <div class="prod-item" data-id="${it.id}">
-                <div class="prod-item-left">
-                  <div class="prod-item-name">${hl(it.n, terms)}</div>
-                  <div class="prod-item-sub">
-                    ${renderRegBadge(it.reg)}
-                    ${it.sp ? `<span class="prod-item-spec">${hl(it.sp, terms)}</span>` : ''}
-                  </div>
-                </div>
-                <div class="prod-item-right">
-                  <span class="code-text mono">${hl(it.c, terms)}</span>
-                  ${renderStatusBadge(it.st)}
-                </div>
-              </div>
-            `).join('')}
-            ${!showAll ? `<button class="btn-show-more" data-expcat="${esc(expKey)}">展开该类全部 (${cItems.length} 条)</button>` : ''}
-          </div>
-        </div>`;
-      });
-    }
-
-    return `<div class="brand-card ${isOpen ? 'open' : ''}" data-brand="${esc(g.brand)}">
-      <div class="brand-row" data-toggle="${esc(g.brand)}">
-        <div class="brand-name">${hl(g.brand, terms)}</div>
-        <div class="brand-origin">${esc(g.origins)}</div>
-        <div class="coverage-wrap">${covHtml}</div>
-        <div class="brand-count mono">${g.count}</div>
-        <div class="brand-expand-icon">+</div>
-      </div>
-      <div class="brand-body">${bodyHtml}</div>
-    </div>`;
-  }).join('');
-}
-
-function renderCompare() {
-  const allBrands = [...new Set(DB.map(r => r.b))].sort((a,b) => a.localeCompare(b, 'zh-CN'));
-  const selWrap = document.getElementById('compareSelects');
-  selWrap.innerHTML = [0,1,2,3].map(idx => {
-    const val = state.compareBrands[idx] || '';
-    return `<select class="sort-select" data-cidx="${idx}">
-      <option value="">-- 选择品牌 ${idx+1} --</option>
-      ${allBrands.map(b => `<option value="${esc(b)}" ${b===val?'selected':''}>${esc(b)}</option>`).join('')}
-    </select>`;
-  }).join('');
-
-  const chosen = state.compareBrands.filter(Boolean);
-  const wrap = document.getElementById('compareTableWrap');
-  if (!chosen.length) {
-    wrap.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);">请至少选择 1 个品牌进行对比</div>';
-    return;
-  }
-
-  const rows = [
-    { label: '国产/进口', fn: items => [...new Set(items.map(x => x.o))].join('、') || '—' },
-    { label: '产品总数', fn: items => `<strong class="mono">${items.length}</strong> 条` },
-    { label: '血型与配血仪器', fn: items => fmtList(items.filter(x => x.cat === '血型与配血仪器')) },
-    { label: '血型检测卡', fn: items => fmtList(items.filter(x => x.cat === '血型检测卡')) },
-    { label: '试剂红细胞', fn: items => fmtList(items.filter(x => x.cat === '试剂红细胞')) },
-    { label: '室内质控品', fn: items => fmtList(items.filter(x => x.cat === '室内质控品')) },
-    { label: '配套介质/稀释液', fn: items => fmtList(items.filter(x => x.cat === '配套介质/稀释液')) },
-    { label: 'TEG / 血小板', fn: items => fmtList(items.filter(x => x.dom === 'teg')) },
-    { label: '稀有血清 / RUO', fn: items => fmtList(items.filter(x => x.dom === 'ruo')) },
-    { label: '冷链与处理设备', fn: items => fmtList(items.filter(x => x.dom === 'cold')) }
+  const CAT_ORDER = [
+    '血型与配血仪器',
+    '血型检测卡',
+    '试剂红细胞',
+    '液体抗血清/其他试剂',
+    '室内质控品',
+    '配套介质/稀释液',
+    '滤器/耗材',
+    '血栓弹力图(TEG/ROTEM)',
+    '血小板免疫学',
+    '稀有血清与RUO',
+    '临床单采与治疗设备/耗材',
+    '临床PRP制备套盒',
+    '血站成分采集与处理设备/耗材',
+    '储血冷链与处理设备',
+    '血站运输箱与冷媒'
   ];
 
-  function fmtList(arr) {
-    if (!arr.length) return '<span style="color:var(--text-light)">—</span>';
-    return arr.slice(0, 4).map(x => `<div style="margin-bottom:4px;cursor:pointer;color:var(--primary)" data-id="${x.id}">• ${esc(x.n)}</div>`).join('') +
-      (arr.length > 4 ? `<div style="font-size:11.5px;color:var(--text-muted)">等共 ${arr.length} 项</div>` : '');
+  let ALL_ITEMS = [];
+  let state = {
+    tab: 'all',
+    query: '',
+    origin: 'all',
+    status: 'all',
+    pair: 'all',
+    brand: '',
+    view: 'brand',
+    expandedBrands: new Set(),
+    brandSubCat: {},
+    currentItem: null,
+    drawerTab: 'core'
+  };
+
+  function getItemDomain(item) {
+    if (item.dom === 'prp') {
+      const c = item.cat || '';
+      if (c.includes('套盒')) return 'prp_kit';
+      if (c.includes('血站')) return 'prp_station';
+      return 'prp_clin';
+    }
+    return item.dom || 'blood';
   }
 
-  const brandItems = chosen.map(b => DB.filter(x => x.b === b));
-  wrap.innerHTML = `<table class="compare-table">
-    <thead><tr><th>对比维度</th>${chosen.map(b => `<th>${esc(b)}</th>`).join('')}</tr></thead>
-    <tbody>
-      ${rows.map(row => `<tr><th>${row.label}</th>${brandItems.map(items => `<td>${row.fn(items)}</td>`).join('')}</tr>`).join('')}
-    </tbody>
-  </table>`;
-}
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-function getTempBucket(tz) {
-  if (!tz) return 'any';
-  if (tz.includes('22') || tz.includes('20')) return 'plt';
-  if (tz.includes('-18') || tz.includes('-20') || tz.includes('-25') || tz.includes('-30') || tz.includes('-80')) return 'frozen';
-  if (tz.includes('2～6') || tz.includes('2~6') || tz.includes('2～8') || tz.includes('2~8') || tz.includes('4℃')) return 'rbc';
-  return 'any';
-}
+  function highlightText(text, tokens) {
+    const safe = escapeHtml(text);
+    if (!tokens || !tokens.length || !safe) return safe;
+    let out = safe;
+    tokens.forEach(tok => {
+      if (!tok) return;
+      const escTok = tok.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+      const re = new RegExp(`(${escTok})`, 'gi');
+      out = out.replace(re, '<mark>$1</mark>');
+    });
+    return out;
+  }
 
-function getCompanions(rec) {
-  const sameBrand = DB.filter(x => x.b === rec.b && x.id !== rec.id);
-  const dedicated = [];
-  const complementary = [];
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
 
-  const recText = ((rec.pu || '') + ' ' + ((rec.f && rec.f['变更情况']) || '') + ' ' + ((rec.f && rec.f['配套关联']) || '')).toLowerCase();
-  const recModels = rec.md || [];
-
-  sameBrand.forEach(x => {
-    if (x.cat === rec.cat) return;
-
-    const xText = ((x.pu || '') + ' ' + ((x.f && x.f['变更情况']) || '') + ' ' + ((x.f && x.f['配套关联']) || '')).toLowerCase();
-    const xModels = x.md || [];
-
-    let matchReason = '';
-    for (const m of recModels) {
-      if (xText.includes(m)) { matchReason = `原文提及 ${m.toUpperCase()}`; break; }
+  function copyText(text, label) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`已复制${label}：${text.slice(0, 24)}${text.length > 24 ? '...' : ''}`);
+      }).catch(() => fallbackCopy(text, label));
+    } else {
+      fallbackCopy(text, label);
     }
-    if (!matchReason) {
-      for (const m of xModels) {
-        if (recText.includes(m)) { matchReason = `原文提及 ${m.toUpperCase()}`; break; }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(`已复制${label}`);
+    } catch (e) {
+      showToast('请长按或划选文字复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function hasTextSelection() {
+    const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+    return sel.length > 0;
+  }
+
+  async function initData() {
+    let ver = UI_VERSION;
+    try {
+      const vRes = await fetch('version.json?t=' + Date.now());
+      if (vRes.ok) {
+        const vObj = await vRes.json();
+        ver = vObj.ui_v || vObj.v || UI_VERSION;
       }
-    }
-    if (!matchReason && x.n.length >= 6) {
-      const cleanXName = x.n.replace(/（.*?）|\(.*?\)/g, '').trim().toLowerCase();
-      if (cleanXName.length >= 6 && recText.includes(cleanXName)) {
-        matchReason = '说明书原文明确配套';
-      }
-    }
-    if (!matchReason && rec.n.length >= 6) {
-      const cleanRecName = rec.n.replace(/（.*?）|\(.*?\)/g, '').trim().toLowerCase();
-      if (cleanRecName.length >= 6 && xText.includes(cleanRecName)) {
-        matchReason = '说明书原文明确配套';
-      }
-    }
+    } catch (e) {}
+    document.getElementById('verTag').textContent = 'v' + ver;
 
-    if (matchReason) {
-      dedicated.push({ item: x, reason: matchReason });
+    let raw = [];
+    try {
+      const dRes = await fetch('data.json?v=' + encodeURIComponent(ver));
+      if (dRes.ok) {
+        raw = await dRes.json();
+      } else {
+        const fbRes = await fetch('data_4.json?v=' + encodeURIComponent(ver));
+        raw = await fbRes.json();
+      }
+    } catch (err) {
+      document.getElementById('statsText').textContent = '数据加载失败，请确认 data.json 已上传至同级目录';
       return;
     }
 
-    if (x.dom !== rec.dom) return;
-    if (rec.meth !== 'general' && x.meth !== 'general' && rec.meth !== x.meth) return;
+    ALL_ITEMS = raw.map((item, idx) => {
+      const uDom = getItemDomain(item);
+      const f = item.f || {};
+      const mfr = f['生产厂家/注册人'] || f['注册人名称'] || f['备案人名称'] || item.b || '';
+      const agent = f['代理人名称'] || f['代理人'] || '';
+      const comp = f['结构及组成/主要组成成分'] || f['产品描述/主要组成成分'] || '';
+      const searchBlob = [
+        item.n, item.b, mfr, agent, item.c, item.sp, item.al, item.cat, item.pu, comp
+      ].filter(Boolean).join(' ').toLowerCase();
 
-    if (rec.t === 'track3' && x.t === 'track3') {
-      const b1 = getTempBucket(rec.tz);
-      const b2 = getTempBucket(x.tz);
-      if (b1 !== 'any' && b2 !== 'any' && b1 !== b2) return;
-    }
-
-    complementary.push(x);
-  });
-
-  complementary.sort((a, b) => catRank(a.cat) - catRank(b.cat));
-  return { dedicated, complementary };
-}
-
-function renderDrawer() {
-  const rec = state.activeRecord;
-  if (!rec) return;
-
-  document.getElementById('drawerMeta').innerHTML = `
-    ${renderRegBadge(rec.reg)}
-    <span class="badge badge-muted">${esc(rec.b)}</span>
-    ${renderStatusBadge(rec.st)}
-  `;
-  document.getElementById('drawerTitle').textContent = rec.n;
-  document.getElementById('drawerBackPrev').classList.toggle('show', state.drawerStack.length > 1);
-
-  document.querySelectorAll('.drawer-tab').forEach(btn => {
-    const isAct = btn.dataset.dtab === state.drawerTab;
-    btn.classList.toggle('active', isAct);
-    if (isAct && btn.scrollIntoView) {
-      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-  });
-
-  const body = document.getElementById('drawerBody');
-  body.scrollTop = 0;
-  const f = rec.f || {};
-
-  const CORE_KEYS = [
-    '核心编号','注册证编号','备案号','批准文号','注册证号','原批准文号','原注册证号','分包装批准文号','药品本位码','唯一编号','官方货号(Cat.No.)',
-    '国产/进口','管理类别','产品类别','剂型','剂型（中文）','产品名称','产品名称（中文）','产品名称（英文）','英文名称','商品名','商品名（中文）','产品中英文名称',
-    '型号规格','型号规格/包装规格','具体型号','规格','规格（中文）','包装规格（中文）','规格包装','有效容积/规格',
-    '血型系统/对应抗原','适用方法学','温控区间','标称保温时长',
-    '批准日期','生效日期','发证日期','备案日期','有效期至','有效期截止日','效期状态','产品储存条件及有效期','产品存储及有效期','储存条件'
-  ];
-  const PURPOSE_KEYS = [
-    '临床检索别名','适用范围/预期用途','预期用途','结构及组成/主要组成成分','产品描述/主要组成成分','适用血制品','配套关联','合规说明','附件','其他内容'
-  ];
-  const SOURCE_KEYS = [
-    '数据来源库','生产厂家/注册人','生产厂家全称','厂家全称','注册人名称','备案人名称','上市许可持有人','上市许可持有人英文名称','生产单位','生产厂商（英文）',
-    '代理人名称','代理人','境内责任人名称','境内责任人统一社会信用代码',
-    '生产地址','注册人住所','备案人注册地址','上市许可持有人地址','上市许可持有人地址（英文）','厂商地址（英文）','厂商国家/地区（中文）','厂商国家/地区（英文）',
-    '代理人住所','代理人注册地址','境内责任人通讯地址',
-    '审批部门','备案单位','血站使用/中标佐证','变更情况','备注','来源URL'
-  ];
-  const ALL_KNOWN = new Set([...CORE_KEYS, ...PURPOSE_KEYS, ...SOURCE_KEYS, '产品名称/产品分类名称', '产品大类', '品牌简称']);
-  const EXTRA_KEYS = Object.keys(f).filter(k => !ALL_KNOWN.has(k));
-
-  function renderKVList(keys) {
-    const rows = [];
-    keys.forEach(k => {
-      const v = f[k];
-      if (!v) return;
-      if ((k === '注册证编号' || k === '备案号' || k === '批准文号' || k === '注册证号') && v === f['核心编号']) return;
-      if ((k === '预期用途') && v === f['适用范围/预期用途']) return;
-      if ((k === '注册人名称' || k === '备案人名称' || k === '生产厂家全称' || k === '厂家全称') && v === f['生产厂家/注册人']) return;
-      if ((k === '代理人') && v === f['代理人名称']) return;
-
-      let valHtml = esc(v);
-      if (k === '来源URL' && v.startsWith('http')) {
-        valHtml = `<a href="${esc(v)}" target="_blank" rel="noopener" style="color:var(--primary);word-break:break-all;">${esc(v)}</a>`;
-      }
-      const isMono = /编号|证号|文号|货号|日期|有效期|本位码|代码/.test(k);
-      rows.push(`<div class="kv-row"><div class="kv-key">${esc(k)}</div><div class="kv-val ${isMono ? 'mono' : ''}">${valHtml}</div></div>`);
+      return {
+        ...item,
+        _idx: idx,
+        _uDom: uDom,
+        _mfr: mfr,
+        _agent: agent,
+        _searchBlob: searchBlob
+      };
     });
-    return rows.join('');
+
+    updateTabCounts();
+    render();
   }
 
-  let contentHtml = '';
-  if (state.drawerTab === 'core') {
-    const html = renderKVList([...CORE_KEYS, ...EXTRA_KEYS]);
-    contentHtml = `
-      <div class="copy-bar">
-        <div><span style="font-size:12px;color:var(--text-sec)">核心编号：</span><strong class="mono">${esc(rec.c)}</strong></div>
-        <button class="btn-copy" id="copyCodeBtn">复制编号</button>
-      </div>
-      ${html || '<div style="color:var(--text-muted)">暂无更多证照字段</div>'}
-    `;
-  } else if (state.drawerTab === 'pair') {
-    const { dedicated, complementary } = getCompanions(rec);
-    let html = '';
-
-    if (rec.pt === 'dedicated') {
-      html += `<div class="pair-banner dedicated">
-        <div class="pair-banner-title">🔒 专机 / 指定配套系统</div>
-        <div class="pair-banner-desc">说明书原文提及特定品牌、机型或试剂配套要求，选型或替换前请核对“预期用途与组成”中的适用范围。</div>
-      </div>`;
-    } else if (rec.pt === 'open') {
-      html += `<div class="pair-banner open">
-        <div class="pair-banner-title">🌐 开放 / 通用适配</div>
-        <div class="pair-banner-desc">说明书未限定单一封闭机型，通常可作为通用设备、介质或跨平台第三方质控品使用。</div>
-      </div>`;
-    } else if (rec.pt === 'cold') {
-      html += `<div class="pair-banner">
-        <div class="pair-banner-title">❄️ 温区 / 血站冷链配套</div>
-        <div class="pair-banner-desc">按适用血制品温区（红细胞 2–6℃ / 血小板 20–24℃ / 血浆 -20℃）自动匹配同品牌冷媒与温度监控终端。</div>
-      </div>`;
-    } else if (rec.pt === 'ruo') {
-      html += `<div class="pair-banner">
-        <div class="pair-banner-title">🧬 参比室 / 科研试剂 (RUO)</div>
-        <div class="pair-banner-desc">常用于疑难血型鉴定与抗体确认，请结合对应方法学（手工试管 / 微柱凝胶 / 磁化红细胞）使用。</div>
-      </div>`;
-    }
-
-    if (dedicated.length) {
-      html += `<div class="pair-section">
-        <div class="pair-header"><span>🔒 原文强匹配配套</span><span class="mono">${dedicated.length}</span></div>
-        ${dedicated.map(({item: x, reason}) => `
-          <div class="prod-item" data-id="${x.id}">
-            <div class="prod-item-left">
-              <div class="prod-item-name">${esc(x.n)}</div>
-              <div class="prod-item-sub">
-                <span class="badge badge-match">${esc(reason)}</span>
-                <span class="prod-item-spec">${esc(x.cat)}</span>
-              </div>
-            </div>
-            <div class="prod-item-right"><span class="code-text mono">${esc(x.c)}</span></div>
-          </div>
-        `).join('')}
-      </div>`;
-    }
-
-    if (complementary.length) {
-      const byCat = new Map();
-      complementary.forEach(x => {
-        if (!byCat.has(x.cat)) byCat.set(x.cat, []);
-        byCat.get(x.cat).push(x);
-      });
-      html += `<div class="pair-section">
-        <div class="pair-header"><span>🔗 同品牌互补产线（已按领域与方法学过滤）</span><span class="mono">${complementary.length}</span></div>`;
-      byCat.forEach((items, cn) => {
-        html += `<div class="pair-subcat">${CAT_ICONS[cn] || '📄'} ${esc(cn)} (${items.length})</div>`;
-        html += items.slice(0, 6).map(x => `
-          <div class="prod-item" data-id="${x.id}">
-            <div class="prod-item-left">
-              <div class="prod-item-name">${esc(x.n)}</div>
-              <div class="prod-item-sub">${renderRegBadge(x.reg)} ${x.sp ? `<span class="prod-item-spec">${esc(x.sp.slice(0, 50))}</span>` : ''}</div>
-            </div>
-            <div class="prod-item-right"><span class="code-text mono">${esc(x.c)}</span></div>
-          </div>
-        `).join('');
-      });
-      html += `</div>`;
-    }
-
-    if (!dedicated.length && !complementary.length) {
-      html += '<div style="padding:24px;text-align:center;color:var(--text-muted);">该品牌下暂无其他互补配套记录</div>';
-    }
-    contentHtml = html;
-  } else if (state.drawerTab === 'purpose') {
-    contentHtml = renderKVList(PURPOSE_KEYS) || '<div style="color:var(--text-muted)">暂无预期用途与组成说明</div>';
-  } else {
-    contentHtml = renderKVList(SOURCE_KEYS) || '<div style="color:var(--text-muted)">暂无变更与来源记录</div>';
+  function updateTabCounts() {
+    const counts = { all: ALL_ITEMS.length };
+    Object.keys(DOMAIN_META).forEach(k => counts[k] = 0);
+    ALL_ITEMS.forEach(it => {
+      if (counts[it._uDom] !== undefined) counts[it._uDom]++;
+    });
+    Object.entries(counts).forEach(([k, v]) => {
+      const el = document.getElementById('cnt-' + k);
+      if (el) el.textContent = ` (${v})`;
+    });
   }
 
-  body.innerHTML = `<div class="drawer-body-inner">${contentHtml}</div>`;
+  function getFilteredItems() {
+    const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-  const copyBtn = document.getElementById('copyCodeBtn');
-  if (copyBtn) {
-    copyBtn.onclick = () => {
-      copyTextSafe(rec.c, () => {
-        copyBtn.textContent = '已复制 ✓';
-        setTimeout(() => { if (copyBtn) copyBtn.textContent = '复制编号'; }, 1500);
-      });
-    };
-  }
-}
+    const matched = [];
+    for (const item of ALL_ITEMS) {
+      if (state.tab !== 'all' && item._uDom !== state.tab) continue;
+      if (state.origin !== 'all' && item.o !== state.origin) continue;
+      if (state.status !== 'all' && item.st !== state.status) continue;
+      if (state.pair !== 'all' && item.pt !== state.pair) continue;
+      if (state.brand && item.b !== state.brand) continue;
 
-// SPA History Stack Management (Synchronized base state — closing drawer never jumps tab or scroll)
-function getBaseUrl(tab) {
-  return location.pathname + location.search + (tab && tab !== 'all' ? '#tab-' + tab : '');
-}
-
-function replaceListHistory(tab) {
-  try {
-    history.replaceState({ type: 'list', tab: tab }, '', getBaseUrl(tab));
-  } catch (e) {}
-}
-
-function showDrawerDOM(rec) {
-  state.activeRecord = rec;
-  state.drawerTab = 'core';
-  renderDrawer();
-  document.getElementById('drawerMask').classList.add('open');
-  document.body.classList.add('no-scroll');
-}
-
-function hideDrawerDOM() {
-  document.getElementById('drawerMask').classList.remove('open');
-  document.body.classList.remove('no-scroll');
-  state.activeRecord = null;
-  state.drawerStack = [];
-}
-
-function openDrawer(id) {
-  const rec = DB.find(x => x.id === Number(id));
-  if (!rec) return;
-  if (state.drawerStack.length === 0) {
-    replaceListHistory(state.tab);
-  }
-  state.drawerStack.push(rec.id);
-  showDrawerDOM(rec);
-  try {
-    history.pushState(
-      { type: 'drawer', stack: [...state.drawerStack], tab: state.tab },
-      '',
-      location.pathname + location.search + '#item-' + rec.id
-    );
-  } catch (e) {}
-}
-
-function closeDrawerViaUI() {
-  const depth = state.drawerStack.length;
-  if (depth > 0 && history.state && history.state.type === 'drawer') {
-    history.go(-depth);
-  } else {
-    hideDrawerDOM();
-  }
-}
-
-function stepBackInDrawer() {
-  if (state.drawerStack.length > 1) {
-    history.back();
-  } else {
-    closeDrawerViaUI();
-  }
-}
-
-window.addEventListener('popstate', e => {
-  const st = e.state;
-  if (st && st.type === 'drawer' && st.stack && st.stack.length) {
-    state.drawerStack = [...st.stack];
-    const lastId = state.drawerStack[state.drawerStack.length - 1];
-    const rec = DB.find(x => x.id === Number(lastId));
-    if (rec) showDrawerDOM(rec);
-    else hideDrawerDOM();
-    return;
-  }
-  // Returning to list view: close drawer without touching list DOM or scroll position if tab matches
-  hideDrawerDOM();
-  if (st && st.type === 'list' && st.tab && st.tab !== state.tab) {
-    state.tab = st.tab;
-    syncTabs();
-    renderAll();
-  }
-});
-
-// Swipe Left / Right inside Drawer Body to switch sub-tabs
-(function initDrawerSwipe() {
-  const body = document.getElementById('drawerBody');
-  let startX = 0, startY = 0, startTime = 0, tracking = false;
-
-  body.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) return;
-    const t = e.touches[0];
-    if (t.clientX < 24) { tracking = false; return; }
-    startX = t.clientX;
-    startY = t.clientY;
-    startTime = Date.now();
-    tracking = true;
-  }, { passive: true });
-
-  body.addEventListener('touchend', e => {
-    if (!tracking || !state.activeRecord) return;
-    tracking = false;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - startX;
-    const dy = t.clientY - startY;
-    const dt = Date.now() - startTime;
-
-    if (dt < 700 && Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      const idx = DRAWER_TAB_ORDER.indexOf(state.drawerTab);
-      if (dx < 0 && idx < DRAWER_TAB_ORDER.length - 1) {
-        state.drawerTab = DRAWER_TAB_ORDER[idx + 1];
-        renderDrawer();
-      } else if (dx > 0 && idx > 0) {
-        state.drawerTab = DRAWER_TAB_ORDER[idx - 1];
-        renderDrawer();
+      if (tokens.length > 0) {
+        let ok = true;
+        for (const t of tokens) {
+          if (!item._searchBlob.includes(t)) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
       }
-    }
-  }, { passive: true });
-})();
 
-function switchMainTab(newTab) {
-  if (state.tab === newTab) return;
-  state.tab = newTab;
-  state.productLimit = 50;
-  replaceListHistory(newTab);
-  syncTabs();
-  renderAll();
-}
-
-function resetToHome() {
-  state.tab = 'all';
-  state.q = '';
-  state.reg = 'all';
-  state.origin = 'all';
-  state.status = 'all';
-  state.sort = 'coverage';
-  state.viewMode = 'brand';
-  state.manualViewOverride = false;
-  state.productLimit = 50;
-  state.openBrands.clear();
-  state.brandCatFilter = {};
-  document.getElementById('searchInput').value = '';
-  document.getElementById('searchClear').classList.remove('show');
-  document.getElementById('regFilter').value = 'all';
-  document.getElementById('originFilter').value = 'all';
-  document.getElementById('statusFilter').value = 'all';
-  document.getElementById('sortSelect').value = 'coverage';
-  document.getElementById('filterPanel').classList.remove('open');
-  hideDrawerDOM();
-  replaceListHistory('all');
-  syncTabs();
-  renderAll();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function syncTabs() {
-  document.querySelectorAll('#domainTabs .tab-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === state.tab);
-  });
-  document.querySelectorAll('#mobileNav .mobile-nav-btn').forEach(b => {
-    const mt = b.dataset.mtab;
-    const isAct = (mt === 'all' && ['all','blood','teg'].includes(state.tab)) ||
-                  (mt === 'compare' && state.tab === 'compare') ||
-                  (mt === 'cold_ruo' && ['cold','ruo','cold_ruo'].includes(state.tab));
-    b.classList.toggle('active', isAct);
-  });
-  document.getElementById('catalogView').style.display = state.tab === 'compare' ? 'none' : 'block';
-  document.getElementById('compareView').classList.toggle('active', state.tab === 'compare');
-}
-
-function renderAll() {
-  if (!DB.length) return;
-  if (state.tab === 'compare') renderCompare();
-  else renderCatalog();
-}
-
-// Event Listeners
-document.getElementById('homeLogo').addEventListener('click', resetToHome);
-
-document.getElementById('searchInput').addEventListener('input', e => {
-  state.q = e.target.value;
-  state.manualViewOverride = false;
-  state.productLimit = 50;
-  document.getElementById('searchClear').classList.toggle('show', state.q.length > 0);
-  if (state.tab === 'compare') {
-    state.tab = 'all';
-    replaceListHistory('all');
-    syncTabs();
-  }
-  renderAll();
-});
-
-document.getElementById('searchClear').addEventListener('click', () => {
-  state.q = '';
-  state.manualViewOverride = false;
-  state.productLimit = 50;
-  document.getElementById('searchInput').value = '';
-  document.getElementById('searchClear').classList.remove('show');
-  renderAll();
-});
-
-document.getElementById('viewSwitch').addEventListener('click', e => {
-  const btn = e.target.closest('.vsw-btn');
-  if (!btn) return;
-  state.viewMode = btn.dataset.view;
-  state.manualViewOverride = true;
-  state.productLimit = 50;
-  renderCatalog();
-});
-
-document.getElementById('filterToggle').addEventListener('click', () => {
-  document.getElementById('filterPanel').classList.toggle('open');
-  renderCatalog();
-});
-
-['regFilter', 'originFilter', 'statusFilter'].forEach(id => {
-  document.getElementById(id).addEventListener('change', e => {
-    if (id === 'regFilter') state.reg = e.target.value;
-    if (id === 'originFilter') state.origin = e.target.value;
-    if (id === 'statusFilter') state.status = e.target.value;
-    state.productLimit = 50;
-    renderAll();
-  });
-});
-
-document.getElementById('sortSelect').addEventListener('change', e => {
-  state.sort = e.target.value;
-  renderAll();
-});
-
-document.getElementById('resetFilters').addEventListener('click', () => {
-  state.reg = 'all'; state.origin = 'all'; state.status = 'all';
-  state.productLimit = 50;
-  document.getElementById('regFilter').value = 'all';
-  document.getElementById('originFilter').value = 'all';
-  document.getElementById('statusFilter').value = 'all';
-  renderAll();
-});
-
-document.getElementById('domainTabs').addEventListener('click', e => {
-  const btn = e.target.closest('.tab-btn');
-  if (!btn) return;
-  switchMainTab(btn.dataset.tab);
-});
-
-document.getElementById('mobileNav').addEventListener('click', e => {
-  const btn = e.target.closest('.mobile-nav-btn');
-  if (!btn) return;
-  switchMainTab(btn.dataset.mtab);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-document.getElementById('brandIndexToggle').addEventListener('click', () => {
-  const body = document.getElementById('brandIndexBody');
-  const open = body.classList.toggle('open');
-  document.getElementById('brandIndexArrow').textContent = open ? '−' : '+';
-});
-
-document.getElementById('brandIndexBody').addEventListener('click', e => {
-  const chip = e.target.closest('.brand-chip');
-  if (!chip) return;
-  const b = chip.dataset.jump;
-  state.openBrands.add(b);
-  renderCatalog();
-  const el = document.querySelector(`.brand-card[data-brand="${CSS.escape(b)}"]`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-});
-
-document.getElementById('brandList').addEventListener('click', e => {
-  const loadMore = e.target.closest('#loadMoreProducts');
-  if (loadMore) {
-    state.productLimit += 50;
-    renderCatalog();
-    return;
-  }
-  const bcat = e.target.closest('.bcat-pill');
-  if (bcat) {
-    state.brandCatFilter[bcat.dataset.bbrand] = bcat.dataset.bcat;
-    renderCatalog();
-    return;
-  }
-  const prod = e.target.closest('.prod-item');
-  if (prod) { openDrawer(prod.dataset.id); return; }
-  const more = e.target.closest('.btn-show-more');
-  if (more) { state.expandedCats.add(more.dataset.expcat); renderCatalog(); return; }
-  const row = e.target.closest('.brand-row');
-  if (row) {
-    const b = row.dataset.toggle;
-    if (state.openBrands.has(b)) state.openBrands.delete(b);
-    else state.openBrands.add(b);
-    renderCatalog();
-  }
-});
-
-document.getElementById('compareSelects').addEventListener('change', e => {
-  if (e.target.matches('select')) {
-    state.compareBrands[Number(e.target.dataset.cidx)] = e.target.value;
-    renderCompare();
-  }
-});
-
-document.getElementById('compareTableWrap').addEventListener('click', e => {
-  const item = e.target.closest('[data-id]');
-  if (item) openDrawer(item.dataset.id);
-});
-
-document.getElementById('drawerClose').addEventListener('click', closeDrawerViaUI);
-document.getElementById('drawerBackPrev').addEventListener('click', stepBackInDrawer);
-document.getElementById('drawerMask').addEventListener('click', e => {
-  if (e.target.id === 'drawerMask') closeDrawerViaUI();
-});
-document.getElementById('drawerTabs').addEventListener('click', e => {
-  const btn = e.target.closest('.drawer-tab');
-  if (!btn) return;
-  state.drawerTab = btn.dataset.dtab;
-  renderDrawer();
-});
-document.getElementById('drawerBody').addEventListener('click', e => {
-  const prod = e.target.closest('.prod-item');
-  if (prod) openDrawer(prod.dataset.id);
-});
-
-// Bootstrap: fetch version.json -> bust UI cache if needed -> fetch data.json?v=remoteVer
-async function bootstrap() {
-  replaceListHistory('all');
-  let dataVer = UI_VERSION;
-  try {
-    const vr = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-    if (vr.ok) {
-      const info = await vr.json();
-      if (info && info.ui_v && info.ui_v !== UI_VERSION && /^https?:$/i.test(location.protocol)) {
-        const triedKey = 'transfusion_ui_ver_tried';
-        if (sessionStorage.getItem(triedKey) !== info.ui_v) {
-          sessionStorage.setItem(triedKey, info.ui_v);
-          const url = new URL(location.href);
-          url.searchParams.set('v', info.ui_v);
-          location.replace(url.toString());
-          return;
+      let score = 0;
+      if (tokens.length > 0) {
+        const nLow = (item.n || '').toLowerCase();
+        const bLow = (item.b || '').toLowerCase();
+        const cLow = (item.c || '').toLowerCase();
+        const spLow = (item.sp || '').toLowerCase();
+        for (const t of tokens) {
+          if (cLow === t || bLow === t) score += 100;
+          if (bLow.includes(t)) score += 45;
+          if (nLow.includes(t)) score += 35;
+          if (spLow.includes(t)) score += 20;
+          score += 5;
         }
       }
-      if (info && info.v) {
-        dataVer = info.v;
-        document.getElementById('verTag').textContent = 'v' + info.v;
+      matched.push({ item, score });
+    }
+
+    if (tokens.length > 0) {
+      matched.sort((a, b) => b.score - a.score || a.item._idx - b.item._idx);
+    }
+    return { items: matched.map(m => m.item), tokens };
+  }
+
+  function renderBrandIndex(items) {
+    const map = new Map();
+    items.forEach(it => {
+      map.set(it.b, (map.get(it.b) || 0) + 1);
+    });
+    const sorted = Array.from(map.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+    document.getElementById('indexBrandCount').textContent = `${sorted.length} 个品牌`;
+
+    const body = document.getElementById('brandIndexBody');
+    body.innerHTML = sorted.map(([b, cnt]) => {
+      const act = state.brand === b ? ' active' : '';
+      return `<button type="button" class="brand-chip${act}" data-brand="${escapeHtml(b)}">${escapeHtml(b)} (${cnt})</button>`;
+    }).join('');
+  }
+
+  function buildSnippet(item, tokens) {
+    if (!tokens.length) return '';
+    const nLow = (item.n || '').toLowerCase();
+    const bLow = (item.b || '').toLowerCase();
+    const needSnippet = tokens.some(t => !nLow.includes(t) && !bLow.includes(t));
+    if (!needSnippet) return '';
+
+    const pu = item.pu || '';
+    if (!pu) return '';
+    let pos = -1;
+    for (const t of tokens) {
+      const idx = pu.toLowerCase().indexOf(t);
+      if (idx !== -1) {
+        pos = idx;
+        break;
       }
     }
-  } catch (e) {}
+    if (pos === -1) return '';
+    const start = Math.max(0, pos - 16);
+    const end = Math.min(pu.length, pos + 54);
+    const slice = (start > 0 ? '...' : '') + pu.slice(start, end) + (end < pu.length ? '...' : '');
+    return `<div class="prod-snippet">用途命中：${highlightText(slice, tokens)}</div>`;
+  }
 
-  try {
-    const dr = await fetch('./data.json?v=' + encodeURIComponent(dataVer));
-    if (!dr.ok) throw new Error('HTTP ' + dr.status);
-    DB = await dr.json();
-    syncTabs();
-    renderAll();
-  } catch (err) {
-    document.getElementById('resultSummary').textContent = '数据加载失败';
-    document.getElementById('brandList').innerHTML = `
-      <div style="padding:32px 18px;background:var(--surface);border:1px solid var(--border);border-radius:6px;line-height:1.7;color:var(--text-sec);">
-        <div style="font-weight:700;color:var(--text);margin-bottom:6px;">无法读取同目录下的 data.json</div>
-        <div>• 如果你是在 <strong>GitHub Pages</strong> 上访问，请确认仓库中已同时上传 <code>index.html</code>、<code>data.json</code> 和 <code>version.json</code> 三个文件。</div>
-        <div>• 如果你是在电脑上<strong>直接双击打开本地文件</strong>（file://），浏览器安全策略会拦截读取本地 JSON；请直接访问 GitHub Pages 链接，或在文件夹内运行本地预览服务打开。</div>
+  function renderProductCard(item, tokens, showBrand) {
+    const dMeta = DOMAIN_META[item._uDom] || DOMAIN_META.blood;
+    const shortCat = CAT_SHORT[item.cat] || item.cat;
+    const ptBadge = item.pt === 'dedicated'
+      ? `<span class="mini-badge ded">专机配套${item.md && item.md.length ? ' · ' + escapeHtml(item.md.slice(0, 2).join('/')) : ''}</span>`
+      : `<span class="mini-badge open">通用开放</span>`;
+
+    let stBadge = '';
+    if (item.st === '1年内临期') stBadge = `<span class="mini-badge warn">临期 ${escapeHtml(item.exp)}</span>`;
+    else if (item.st === '已过期') stBadge = `<span class="mini-badge exp">已过期</span>`;
+
+    const spText = item.sp ? ` · 规格：${item.sp.slice(0, 46)}${item.sp.length > 46 ? '...' : ''}` : '';
+    const snippet = buildSnippet(item, tokens);
+
+    return `
+      <div class="prod-card" data-id="${item.id}">
+        ${showBrand ? `<div class="flat-brand-line">${highlightText(item.b, tokens)} · ${escapeHtml(item.o)}</div>` : ''}
+        <div class="prod-top">
+          <div class="prod-name">${highlightText(item.n, tokens)}</div>
+        </div>
+        <div class="prod-badges">
+          <span class="domain-pill ${dMeta.cls}">${dMeta.icon} ${escapeHtml(shortCat)}</span>
+          ${ptBadge}
+          <span class="mini-badge">${escapeHtml(item.reg || '')}</span>
+          ${stBadge}
+        </div>
+        <div class="prod-meta-line">${highlightText(item.c || '无编号', tokens)}${highlightText(spText, tokens)}</div>
+        ${snippet}
       </div>
     `;
   }
-}
 
-bootstrap();
+  function render() {
+    const { items, tokens } = getFilteredItems();
+    renderBrandIndex(items);
+
+    const brandSet = new Set(items.map(i => i.b));
+    document.getElementById('statsText').textContent = `共 ${items.length} / ${ALL_ITEMS.length} 条产品 · ${brandSet.size} 个品牌`;
+
+    const sbWrap = document.getElementById('selectedBrandWrap');
+    sbWrap.innerHTML = state.brand
+      ? `<span class="active-brand-pill">品牌：${escapeHtml(state.brand)} <button type="button" id="clearBrandPill" title="取消品牌筛选">×</button></span>`
+      : '';
+
+    const area = document.getElementById('contentArea');
+    if (!items.length) {
+      area.innerHTML = `<div class="empty-state">未找到匹配的产品，可尝试更换关键词或清除筛选条件。</div>`;
+      return;
+    }
+
+    if (state.view === 'product') {
+      area.innerHTML = `<div class="flat-grid">${items.map(it => renderProductCard(it, tokens, true)).join('')}</div>`;
+      return;
+    }
+
+    const groups = new Map();
+    items.forEach(it => {
+      if (!groups.has(it.b)) {
+        groups.set(it.b, {
+          brand: it.b,
+          origins: new Set(),
+          items: [],
+          cats: new Set(),
+          domains: new Map()
+        });
+      }
+      const g = groups.get(it.b);
+      g.origins.add(it.o);
+      g.items.push(it);
+      g.cats.add(it.cat);
+      g.domains.set(it._uDom, (g.domains.get(it._uDom) || 0) + 1);
+    });
+
+    const brandList = Array.from(groups.values());
+    if (!tokens.length) {
+      brandList.sort((a, b) => b.items.length - a.items.length || a.brand.localeCompare(b.brand, 'zh-CN'));
+    }
+
+    const autoExpand = tokens.length > 0 && brandList.length <= 8;
+
+    area.innerHTML = brandList.map(g => {
+      const isExp = autoExpand || state.expandedBrands.has(g.brand);
+      const originLabel = Array.from(g.origins).join('/');
+      const isImp = originLabel.includes('进口');
+
+      const sortedCats = Array.from(g.cats).sort((a, b) => {
+        const ia = CAT_ORDER.indexOf(a);
+        const ib = CAT_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+
+      const dotHtml = sortedCats.slice(0, 5).map(c =>
+        `<span class="cat-dot-item">${escapeHtml(CAT_SHORT[c] || c)}</span>`
+      ).join('');
+
+      const domainPills = Array.from(g.domains.entries())
+        .sort((a, b) => (DOMAIN_META[a[0]]?.order || 9) - (DOMAIN_META[b[0]]?.order || 9))
+        .map(([dKey, cnt]) => {
+          const dm = DOMAIN_META[dKey] || DOMAIN_META.blood;
+          return `<span class="domain-pill ${dm.cls}">${dm.icon} ${dm.short} · ${cnt}</span>`;
+        }).join('');
+
+      let productsHtml = '';
+      if (isExp) {
+        const activeSub = state.brandSubCat[g.brand] || 'all';
+        const subBar = sortedCats.length > 1
+          ? `<div class="sub-cat-bar">
+              <button type="button" class="sub-cat-pill${activeSub === 'all' ? ' active' : ''}" data-bsub="${escapeHtml(g.brand)}" data-cat="all">全部 (${g.items.length})</button>
+              ${sortedCats.map(c => {
+                const cCnt = g.items.filter(x => x.cat === c).length;
+                return `<button type="button" class="sub-cat-pill${activeSub === c ? ' active' : ''}" data-bsub="${escapeHtml(g.brand)}" data-cat="${escapeHtml(c)}">${escapeHtml(CAT_SHORT[c] || c)} (${cCnt})</button>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        const visibleItems = activeSub === 'all' ? g.items : g.items.filter(x => x.cat === activeSub);
+        visibleItems.sort((a, b) => {
+          const ia = CAT_ORDER.indexOf(a.cat);
+          const ib = CAT_ORDER.indexOf(b.cat);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+
+        productsHtml = `
+          <div class="brand-products">
+            ${subBar}
+            <div class="prod-list">
+              ${visibleItems.map(it => renderProductCard(it, tokens, false)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="brand-card${isExp ? ' expanded' : ''}" data-bcard="${escapeHtml(g.brand)}">
+          <div class="brand-row" data-brow="${escapeHtml(g.brand)}">
+            <div class="brand-left">
+              <span class="brand-name">${highlightText(g.brand, tokens)}</span>
+              <span class="origin-tag${isImp ? ' imp' : ''}">${escapeHtml(originLabel)}</span>
+            </div>
+            <div class="brand-right">
+              <div class="cat-dots">${dotHtml}</div>
+              ${domainPills}
+              <span class="brand-count-num">${g.items.length}</span>
+              <span class="brand-expand-icon">+</span>
+            </div>
+          </div>
+          ${productsHtml}
+        </article>
+      `;
+    }).join('');
+  }
+
+  function openDrawer(item, pushHistory = true) {
+    state.currentItem = item;
+    state.drawerTab = 'core';
+    document.getElementById('drawerTitle').textContent = item.n || '';
+    document.getElementById('drawerBrandSub').textContent = `${item.b || ''} · ${item._mfr && item._mfr !== item.b ? item._mfr : (item.o || '')}`;
+
+    document.querySelectorAll('#drawerTabs .d-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.dtab === 'core');
+    });
+
+    renderDrawerContent();
+    document.getElementById('drawerMask').classList.add('open');
+    const drawer = document.getElementById('detailDrawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+
+    if (pushHistory && window.history && window.history.pushState) {
+      window.history.pushState({ drawerOpen: true, id: item.id }, '');
+    }
+  }
+
+  function closeDrawer(fromPopState = false) {
+    const drawer = document.getElementById('detailDrawer');
+    if (!drawer.classList.contains('open')) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.getElementById('drawerMask').classList.remove('open');
+    state.currentItem = null;
+
+    if (!fromPopState && window.history && window.history.state && window.history.state.drawerOpen) {
+      window.history.back();
+    }
+  }
+
+  function renderDrawerContent() {
+    const item = state.currentItem;
+    if (!item) return;
+    const body = document.getElementById('drawerBody');
+    const f = item.f || {};
+    const dMeta = DOMAIN_META[item._uDom] || DOMAIN_META.blood;
+
+    if (state.drawerTab === 'core') {
+      const rows = [
+        ['所属板块', `${dMeta.icon} ${dMeta.name} / ${item.cat || ''}`],
+        ['注册证/备案号', item.c || '—'],
+        ['管理与来源', `${item.reg || '—'}（${item.o || '—'}）`],
+        ['效期状态', item.exp ? `${item.st}（有效期至 ${item.exp}）` : (item.st || '—')],
+        ['品牌归属', item.b || '—'],
+        ['生产厂家/注册人', item._mfr || '—'],
+        ['代理人名称', item._agent || '—'],
+        ['型号规格/包装', item.sp || '—'],
+        ['适用范围/预期用途', item.pu || '—'],
+        ['主要组成成分', f['结构及组成/主要组成成分'] || f['产品描述/主要组成成分'] || '—'],
+        ['储存条件及效期', f['产品储存条件及有效期'] || f['产品存储及有效期'] || '—'],
+        ['批准/备案日期', f['批准日期/备案日期'] || '—']
+      ];
+      const url = f['来源URL'] || '';
+      body.innerHTML = `
+        <table class="kv-table">
+          ${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
+        </table>
+        ${url ? `<a class="nmpa-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 查看国家药监局原始页面</a>` : ''}
+      `;
+    } else if (state.drawerTab === 'full') {
+      const skipKeys = new Set(['重复出现次数', '建议用途分类', '分类依据']);
+      const entries = Object.entries(f).filter(([k, v]) => !skipKeys.has(k) && v !== null && v !== '' && v !== 'NaT');
+      body.innerHTML = `
+        <table class="kv-table">
+          ${entries.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
+        </table>
+      `;
+    } else if (state.drawerTab === 'related') {
+      const sameBrand = ALL_ITEMS.filter(x => x.b === item.b && x.id !== item.id);
+      const sameCat = ALL_ITEMS.filter(x => x.cat === item.cat && x.b !== item.b).slice(0, 12);
+
+      body.innerHTML = `
+        <div class="rel-section-title">同品牌其他注册/备案产品（${sameBrand.length} 条）</div>
+        ${sameBrand.length
+          ? sameBrand.map(x => `
+              <div class="rel-item" data-relid="${x.id}">
+                <div style="font-size:13.5px;font-weight:600;color:#0f172a;">${escapeHtml(x.n)}</div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(x.cat)} · ${escapeHtml(x.c || '')}</div>
+              </div>
+            `).join('')
+          : '<div style="font-size:13px;color:#64748b;">该品牌暂无其他关联产品</div>'
+        }
+        <div class="rel-section-title" style="margin-top:18px;">同品类其他品牌参考（${escapeHtml(item.cat)}）</div>
+        ${sameCat.map(x => `
+          <div class="rel-item" data-relid="${x.id}">
+            <div style="font-size:13.5px;font-weight:600;color:#0f172a;">${escapeHtml(x.n)}</div>
+            <div style="font-size:12px;color:#0f4c5c;margin-top:2px;">${escapeHtml(x.b)} · ${escapeHtml(x.o)} · ${escapeHtml(x.c || '')}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+  }
+
+  document.getElementById('homeResetBtn').addEventListener('click', () => {
+    state.tab = 'all';
+    state.query = '';
+    state.origin = 'all';
+    state.status = 'all';
+    state.pair = 'all';
+    state.brand = '';
+    state.expandedBrands.clear();
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('show');
+    document.getElementById('originFilter').value = 'all';
+    document.getElementById('statusFilter').value = 'all';
+    document.getElementById('pairFilter').value = 'all';
+    document.querySelectorAll('#domainTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  let searchTimer = null;
+
+  searchInput.addEventListener('input', () => {
+    const val = searchInput.value;
+    searchClear.classList.toggle('show', val.length > 0);
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.query = val;
+      render();
+    }, 140);
+  });
+
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    searchClear.classList.remove('show');
+    state.query = '';
+    render();
+    searchInput.focus();
+  });
+
+  document.getElementById('domainTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    state.brand = '';
+    document.querySelectorAll('#domainTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  document.getElementById('brandIndexToggle').addEventListener('click', () => {
+    document.getElementById('brandIndexBox').classList.toggle('open');
+  });
+
+  document.getElementById('brandIndexBody').addEventListener('click', e => {
+    const chip = e.target.closest('.brand-chip');
+    if (!chip) return;
+    const b = chip.dataset.brand;
+    state.brand = state.brand === b ? '' : b;
+    if (state.brand) state.expandedBrands.add(state.brand);
+    render();
+  });
+
+  document.getElementById('originFilter').addEventListener('change', e => {
+    state.origin = e.target.value;
+    render();
+  });
+
+  document.getElementById('statusFilter').addEventListener('change', e => {
+    state.status = e.target.value;
+    render();
+  });
+
+  document.getElementById('pairFilter').addEventListener('change', e => {
+    state.pair = e.target.value;
+    render();
+  });
+
+  document.getElementById('selectedBrandWrap').addEventListener('click', e => {
+    if (e.target.id === 'clearBrandPill') {
+      state.brand = '';
+      render();
+    }
+  });
+
+  document.getElementById('viewBrandBtn').addEventListener('click', () => {
+    state.view = 'brand';
+    document.getElementById('viewBrandBtn').classList.add('active');
+    document.getElementById('viewProdBtn').classList.remove('active');
+    render();
+  });
+
+  document.getElementById('viewProdBtn').addEventListener('click', () => {
+    state.view = 'product';
+    document.getElementById('viewProdBtn').classList.add('active');
+    document.getElementById('viewBrandBtn').classList.remove('active');
+    render();
+  });
+
+  document.getElementById('contentArea').addEventListener('click', e => {
+    if (hasTextSelection()) return;
+
+    const subPill = e.target.closest('.sub-cat-pill');
+    if (subPill) {
+      e.stopPropagation();
+      state.brandSubCat[subPill.dataset.bsub] = subPill.dataset.cat;
+      render();
+      return;
+    }
+
+    const prodCard = e.target.closest('.prod-card');
+    if (prodCard) {
+      e.stopPropagation();
+      const id = Number(prodCard.dataset.id);
+      const item = ALL_ITEMS.find(x => x.id === id);
+      if (item) openDrawer(item, true);
+      return;
+    }
+
+    const bRow = e.target.closest('.brand-row');
+    if (bRow) {
+      const b = bRow.dataset.brow;
+      if (state.expandedBrands.has(b)) state.expandedBrands.delete(b);
+      else state.expandedBrands.add(b);
+      render();
+    }
+  });
+
+  document.getElementById('drawerCloseBtn').addEventListener('click', () => closeDrawer(false));
+  document.getElementById('drawerMask').addEventListener('click', () => closeDrawer(false));
+
+  document.getElementById('copyNameBtn').addEventListener('click', () => {
+    if (state.currentItem) copyText(state.currentItem.n, '产品名称');
+  });
+  document.getElementById('copyBrandBtn').addEventListener('click', () => {
+    if (state.currentItem) copyText(state.currentItem._mfr || state.currentItem.b, '厂家名称');
+  });
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    if (state.currentItem) copyText(state.currentItem.c, '注册/备案号');
+  });
+
+  document.getElementById('drawerTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.d-tab');
+    if (!btn) return;
+    state.drawerTab = btn.dataset.dtab;
+    document.querySelectorAll('#drawerTabs .d-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderDrawerContent();
+  });
+
+  document.getElementById('drawerBody').addEventListener('click', e => {
+    if (hasTextSelection()) return;
+    const rel = e.target.closest('.rel-item');
+    if (rel) {
+      const id = Number(rel.dataset.relid);
+      const item = ALL_ITEMS.find(x => x.id === id);
+      if (item) openDrawer(item, false);
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    closeDrawer(true);
+  });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  const drawerEl = document.getElementById('detailDrawer');
+  drawerEl.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  drawerEl.addEventListener('touchend', e => {
+    if (!touchStartX || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = 0;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      const order = ['core', 'full', 'related'];
+      const curIdx = order.indexOf(state.drawerTab);
+      if (dx < 0 && curIdx < order.length - 1) {
+        state.drawerTab = order[curIdx + 1];
+      } else if (dx > 0 && curIdx > 0) {
+        state.drawerTab = order[curIdx - 1];
+      } else if (dx > 0 && curIdx === 0) {
+        closeDrawer(false);
+        return;
+      }
+      document.querySelectorAll('#drawerTabs .d-tab').forEach(b => b.classList.toggle('active', b.dataset.dtab === state.drawerTab));
+      renderDrawerContent();
+    }
+  }, { passive: true });
+
+  initData();
 </script>
 </body>
 </html>
