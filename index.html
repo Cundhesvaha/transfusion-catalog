@@ -1098,7 +1098,7 @@
     let out = safe;
     tokens.forEach(tok => {
       if (!tok) return;
-      const escTok = tok.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+      const escTok = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const re = new RegExp(`(${escTok})`, 'gi');
       out = out.replace(re, '<mark>$1</mark>');
     });
