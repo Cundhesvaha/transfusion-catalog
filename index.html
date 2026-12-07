@@ -42,7 +42,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 顶部导航区 */
     .topbar {
       position: sticky;
       top: 0;
@@ -103,7 +102,6 @@
       color: var(--text-muted);
     }
 
-    /* 搜索框：16px 防 iOS/微信自动放大 */
     .search-wrap {
       position: relative;
       flex: 1;
@@ -157,7 +155,6 @@
       display: flex;
     }
 
-    /* 板块标签栏 */
     .domain-tabs {
       display: flex;
       align-items: center;
@@ -204,14 +201,12 @@
       opacity: 0.82;
     }
 
-    /* 主容器 */
     .main-container {
       max-width: 1200px;
       margin: 0 auto;
       padding: 12px 16px 48px;
     }
 
-    /* 品牌快速索引折叠栏 */
     .index-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -287,7 +282,6 @@
       color: #ffffff;
     }
 
-    /* 工具过滤条 */
     .toolbar {
       display: flex;
       align-items: center;
@@ -369,7 +363,6 @@
       color: #ffffff;
     }
 
-    /* 品牌卡片列表（开放文字划选复制） */
     .brand-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -401,7 +394,6 @@
       flex: 1;
     }
 
-    /* 允许划选复制品牌名 */
     .brand-name {
       font-size: 15px;
       font-weight: 600;
@@ -492,7 +484,6 @@
       color: var(--primary);
     }
 
-    /* 展开后的产品列表 */
     .brand-products {
       display: none;
       border-top: 1px solid var(--border);
@@ -555,7 +546,6 @@
       gap: 8px;
     }
 
-    /* 开放产品名称划选复制 */
     .prod-name {
       font-size: 14px;
       font-weight: 600;
@@ -635,7 +625,6 @@
       border-radius: 2px;
     }
 
-    /* 按产品平铺视图 */
     .flat-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
@@ -651,7 +640,6 @@
       -webkit-user-select: text;
     }
 
-    /* 右侧详情抽屉 */
     .drawer-mask {
       position: fixed;
       inset: 0;
@@ -728,7 +716,6 @@
       -webkit-user-select: text;
     }
 
-    /* 一键复制工具栏 */
     .copy-bar {
       display: flex;
       flex-wrap: wrap;
@@ -924,7 +911,6 @@
       </div>
     </div>
 
-    <!-- 严格按指定顺序排列的 8 个板块页签 -->
     <nav class="domain-tabs" id="domainTabs" aria-label="产品领域切换">
       <button class="tab-btn active" data-tab="all">全部产品<span class="tab-count" id="cnt-all"></span></button>
       <button class="tab-btn" data-tab="blood">🩸 血型与相容性<span class="tab-count" id="cnt-blood"></span></button>
@@ -939,7 +925,6 @@
 </header>
 
 <main class="main-container">
-  <!-- 品牌快速索引 -->
   <section class="index-box" id="brandIndexBox">
     <div class="index-header" id="brandIndexToggle">
       <div>
@@ -951,7 +936,6 @@
     <div class="index-body" id="brandIndexBody"></div>
   </section>
 
-  <!-- 过滤与视图切换 -->
   <div class="toolbar">
     <div class="toolbar-left">
       <span class="stats-text" id="statsText">正在加载数据...</span>
@@ -980,11 +964,9 @@
     </div>
   </div>
 
-  <!-- 主列表区 -->
   <div id="contentArea"></div>
 </main>
 
-<!-- 详情抽屉 -->
 <div class="drawer-mask" id="drawerMask"></div>
 <aside class="drawer" id="detailDrawer" aria-hidden="true">
   <div class="drawer-header">
@@ -1014,7 +996,7 @@
 
   const DOMAIN_META = {
     blood:       { icon: '🩸', name: '血型与相容性', short: '血型', cls: 'pill-blood', order: 1 },
-    coag:        { icon: '🧪', name: '凝血与血小板', short: '凝血', cls: 'pill-coag', order: 2 },
+    coag:        { icon: '🧪', name: '凝血与血小板', short: '凝血/血小板', cls: 'pill-coag', order: 2 },
     ruo:         { icon: '🧬', name: '稀有血清与RUO', short: 'RUO', cls: 'pill-ruo', order: 3 },
     prp_clin:    { icon: '💉', name: '临床单采与治疗', short: '临床单采', cls: 'pill-prp-clin', order: 4 },
     prp_kit:     { icon: '💉', name: '临床PRP制备套盒', short: 'PRP套盒', cls: 'pill-prp-kit', order: 5 },
@@ -1030,8 +1012,8 @@
     '室内质控品': '质控',
     '配套介质/稀释液': '稀释液',
     '滤器/耗材': '滤器耗材',
-    '血栓弹力图(TEG/ROTEM)': 'TEG/ROTEM',
     '血小板免疫学': '血小板',
+    '血栓弹力图(TEG/ROTEM)': 'TEG/ROTEM',
     '稀有血清与RUO': '稀有血清',
     '临床单采与治疗设备/耗材': '临床单采',
     '临床PRP制备套盒': 'PRP套盒',
@@ -1040,6 +1022,7 @@
     '血站运输箱与冷媒': '运输箱/冷媒'
   };
 
+  // 严格按输血科临床优先顺序：仪器 -> 检测卡 -> 红细胞 -> 抗血清 -> 质控 -> 稀释液 -> 滤器耗材 -> 凝血/血小板 -> 稀有血清 -> 单采/PRP -> 冷链
   const CAT_ORDER = [
     '血型与配血仪器',
     '血型检测卡',
@@ -1048,8 +1031,8 @@
     '室内质控品',
     '配套介质/稀释液',
     '滤器/耗材',
-    '血栓弹力图(TEG/ROTEM)',
     '血小板免疫学',
+    '血栓弹力图(TEG/ROTEM)',
     '稀有血清与RUO',
     '临床单采与治疗设备/耗材',
     '临床PRP制备套盒',
@@ -1074,13 +1057,108 @@
   };
 
   function getItemDomain(item) {
-    if (item.dom === 'prp') {
-      const c = item.cat || '';
+    const d = (item.dom || '').toLowerCase();
+    const c = item.cat || '';
+    if (d === 'prp' || c.includes('PRP') || c.includes('单采') || c.includes('血站成分')) {
       if (c.includes('套盒')) return 'prp_kit';
       if (c.includes('血站')) return 'prp_station';
       return 'prp_clin';
     }
-    return item.dom || 'blood';
+    if (d === 'coag' || d === 'coagulation' || c === '血栓弹力图(TEG/ROTEM)' || c === '血小板免疫学') {
+      return 'coag';
+    }
+    if (d === 'ruo' || c === '稀有血清与RUO') {
+      return 'ruo';
+    }
+    if (d === 'cold' || c === '储血冷链与处理设备' || c === '血站运输箱与冷媒') {
+      return 'cold';
+    }
+    return 'blood';
+  }
+
+  function getCatRank(cat) {
+    const idx = CAT_ORDER.indexOf(cat);
+    return idx === -1 ? 90 : idx + 1;
+  }
+
+  // 准入/注册级别权重：三类/药品(1) -> 二类(2) -> 参比室RUO(3) -> 一类备案(4)
+  function getRegRank(reg) {
+    const r = reg || '';
+    if (r.includes('三类') || r.includes('药品') || r.includes('生物')) return 1;
+    if (r.includes('二类')) return 2;
+    if (r.includes('RUO') || r.includes('参比')) return 3;
+    if (r.includes('一类') || r.includes('备案')) return 4;
+    return 5;
+  }
+
+  function getStatusRank(st) {
+    if (st === '有效') return 1;
+    if (st === '无固定效期/见说明') return 2;
+    if (st === '1年内临期') return 3;
+    if (st === '已过期') return 4;
+    return 5;
+  }
+
+  // 单条产品临床优先比较器：业务大类顺位 -> 注册级别 -> 效期状态 -> 品牌拼音 -> 原始序号
+  function compareProducts(a, b) {
+    return (
+      a._catRank - b._catRank ||
+      a._regRank - b._regRank ||
+      a._stRank - b._stRank ||
+      (a.b || '').localeCompare(b.b || '', 'zh-CN') ||
+      a._idx - b._idx
+    );
+  }
+
+  // 品牌临床梯队计算：核心血型设备/试剂厂商(Tier 1) -> 质控/稀释液/一类离心机(Tier 2) -> 凝血/血小板(Tier 3) -> 稀有血清(Tier 4) -> 单采/PRP(Tier 5) -> 冷链(Tier 6)
+  function computeBrandPriority(items) {
+    let bestCatRank = 99;
+    let bestCoreBloodRank = 99; // 持有三类/二类核心血型仪器/卡/红细胞/抗血清的最高顺位
+    let bloodCount = 0;
+
+    for (const it of items) {
+      if (it._catRank < bestCatRank) bestCatRank = it._catRank;
+      if (it._uDom === 'blood') bloodCount++;
+      if (it._catRank <= 4 && it._regRank <= 2) {
+        if (it._catRank < bestCoreBloodRank) bestCoreBloodRank = it._catRank;
+      }
+    }
+
+    let tier = 6;
+    let subRank = bestCatRank;
+    if (bestCoreBloodRank <= 4) {
+      tier = 1;
+      subRank = bestCoreBloodRank;
+    } else if (bestCatRank <= 7) {
+      tier = 2;
+      subRank = bestCatRank;
+    } else if (bestCatRank <= 9) {
+      tier = 3; // 凝血与血小板
+      subRank = bestCatRank;
+    } else if (bestCatRank === 10) {
+      tier = 4; // 稀有血清与RUO
+      subRank = 10;
+    } else if (bestCatRank <= 13) {
+      tier = 5; // 单采/PRP
+      subRank = bestCatRank;
+    } else {
+      tier = 6; // 冷链
+      subRank = bestCatRank;
+    }
+
+    return { tier, subRank, bloodCount, totalCount: items.length };
+  }
+
+  function compareBrandGroups(a, b) {
+    const pa = a.prio;
+    const pb = b.prio;
+    return (
+      pa.tier - pb.tier ||
+      pa.subRank - pb.subRank ||
+      pb.bloodCount - pa.bloodCount ||
+      pb.totalCount - pa.totalCount ||
+      a.brand.localeCompare(b.brand, 'zh-CN')
+    );
   }
 
   function escapeHtml(str) {
@@ -1184,6 +1262,9 @@
         ...item,
         _idx: idx,
         _uDom: uDom,
+        _catRank: getCatRank(item.cat),
+        _regRank: getRegRank(item.reg),
+        _stRank: getStatusRank(item.st),
         _mfr: mfr,
         _agent: agent,
         _searchBlob: searchBlob
@@ -1246,23 +1327,19 @@
     }
 
     if (tokens.length > 0) {
-      matched.sort((a, b) => b.score - a.score || a.item._idx - b.item._idx);
+      matched.sort((a, b) => b.score - a.score || compareProducts(a.item, b.item));
+    } else {
+      matched.sort((a, b) => compareProducts(a.item, b.item));
     }
     return { items: matched.map(m => m.item), tokens };
   }
 
-  function renderBrandIndex(items) {
-    const map = new Map();
-    items.forEach(it => {
-      map.set(it.b, (map.get(it.b) || 0) + 1);
-    });
-    const sorted = Array.from(map.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
-    document.getElementById('indexBrandCount').textContent = `${sorted.length} 个品牌`;
-
+  function renderBrandIndex(sortedBrandGroups) {
+    document.getElementById('indexBrandCount').textContent = `${sortedBrandGroups.length} 个品牌`;
     const body = document.getElementById('brandIndexBody');
-    body.innerHTML = sorted.map(([b, cnt]) => {
-      const act = state.brand === b ? ' active' : '';
-      return `<button type="button" class="brand-chip${act}" data-brand="${escapeHtml(b)}">${escapeHtml(b)} (${cnt})</button>`;
+    body.innerHTML = sortedBrandGroups.map(g => {
+      const act = state.brand === g.brand ? ' active' : '';
+      return `<button type="button" class="brand-chip${act}" data-brand="${escapeHtml(g.brand)}">${escapeHtml(g.brand)} (${g.items.length})</button>`;
     }).join('');
   }
 
@@ -1324,27 +1401,8 @@
 
   function render() {
     const { items, tokens } = getFilteredItems();
-    renderBrandIndex(items);
 
-    const brandSet = new Set(items.map(i => i.b));
-    document.getElementById('statsText').textContent = `共 ${items.length} / ${ALL_ITEMS.length} 条产品 · ${brandSet.size} 个品牌`;
-
-    const sbWrap = document.getElementById('selectedBrandWrap');
-    sbWrap.innerHTML = state.brand
-      ? `<span class="active-brand-pill">品牌：${escapeHtml(state.brand)} <button type="button" id="clearBrandPill" title="取消品牌筛选">×</button></span>`
-      : '';
-
-    const area = document.getElementById('contentArea');
-    if (!items.length) {
-      area.innerHTML = `<div class="empty-state">未找到匹配的产品，可尝试更换关键词或清除筛选条件。</div>`;
-      return;
-    }
-
-    if (state.view === 'product') {
-      area.innerHTML = `<div class="flat-grid">${items.map(it => renderProductCard(it, tokens, true)).join('')}</div>`;
-      return;
-    }
-
+    // 构建品牌分组并按临床优先级排序
     const groups = new Map();
     items.forEach(it => {
       if (!groups.has(it.b)) {
@@ -1364,8 +1422,32 @@
     });
 
     const brandList = Array.from(groups.values());
+    brandList.forEach(g => {
+      g.prio = computeBrandPriority(g.items);
+    });
+
     if (!tokens.length) {
-      brandList.sort((a, b) => b.items.length - a.items.length || a.brand.localeCompare(b.brand, 'zh-CN'));
+      brandList.sort(compareBrandGroups);
+    }
+
+    renderBrandIndex(brandList);
+
+    document.getElementById('statsText').textContent = `共 ${items.length} / ${ALL_ITEMS.length} 条产品 · ${brandList.length} 个品牌`;
+
+    const sbWrap = document.getElementById('selectedBrandWrap');
+    sbWrap.innerHTML = state.brand
+      ? `<span class="active-brand-pill">品牌：${escapeHtml(state.brand)} <button type="button" id="clearBrandPill" title="取消品牌筛选">×</button></span>`
+      : '';
+
+    const area = document.getElementById('contentArea');
+    if (!items.length) {
+      area.innerHTML = `<div class="empty-state">未找到匹配的产品，可尝试更换关键词或清除筛选条件。</div>`;
+      return;
+    }
+
+    if (state.view === 'product') {
+      area.innerHTML = `<div class="flat-grid">${items.map(it => renderProductCard(it, tokens, true)).join('')}</div>`;
+      return;
     }
 
     const autoExpand = tokens.length > 0 && brandList.length <= 8;
@@ -1375,11 +1457,7 @@
       const originLabel = Array.from(g.origins).join('/');
       const isImp = originLabel.includes('进口');
 
-      const sortedCats = Array.from(g.cats).sort((a, b) => {
-        const ia = CAT_ORDER.indexOf(a);
-        const ib = CAT_ORDER.indexOf(b);
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-      });
+      const sortedCats = Array.from(g.cats).sort((a, b) => getCatRank(a) - getCatRank(b));
 
       const dotHtml = sortedCats.slice(0, 5).map(c =>
         `<span class="cat-dot-item">${escapeHtml(CAT_SHORT[c] || c)}</span>`
@@ -1405,12 +1483,8 @@
             </div>`
           : '';
 
-        const visibleItems = activeSub === 'all' ? g.items : g.items.filter(x => x.cat === activeSub);
-        visibleItems.sort((a, b) => {
-          const ia = CAT_ORDER.indexOf(a.cat);
-          const ib = CAT_ORDER.indexOf(b.cat);
-          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-        });
+        const visibleItems = (activeSub === 'all' ? [...g.items] : g.items.filter(x => x.cat === activeSub))
+          .sort(compareProducts);
 
         productsHtml = `
           <div class="brand-products">
@@ -1514,8 +1588,8 @@
         </table>
       `;
     } else if (state.drawerTab === 'related') {
-      const sameBrand = ALL_ITEMS.filter(x => x.b === item.b && x.id !== item.id);
-      const sameCat = ALL_ITEMS.filter(x => x.cat === item.cat && x.b !== item.b).slice(0, 12);
+      const sameBrand = ALL_ITEMS.filter(x => x.b === item.b && x.id !== item.id).sort(compareProducts);
+      const sameCat = ALL_ITEMS.filter(x => x.cat === item.cat && x.b !== item.b).sort(compareProducts).slice(0, 12);
 
       body.innerHTML = `
         <div class="rel-section-title">同品牌其他注册/备案产品（${sameBrand.length} 条）</div>
