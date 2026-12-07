@@ -488,7 +488,7 @@
       display: none;
       border-top: 1px solid var(--border);
       background: #fbfcfd;
-      padding: 10px 14px 12px;
+      padding: 12px 14px 14px;
     }
 
     .brand-card.expanded .brand-products {
@@ -499,7 +499,9 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
     }
 
     .sub-cat-pill {
@@ -517,6 +519,39 @@
       background: var(--primary);
       border-color: var(--primary);
       color: #ffffff;
+    }
+
+    .cat-section {
+      margin-bottom: 14px;
+    }
+
+    .cat-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: #eef2f6;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 6px 6px 0;
+      user-select: none;
+    }
+
+    .cat-section-cnt {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #ffffff;
+      padding: 0 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
     .prod-list {
@@ -771,7 +806,70 @@
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px 32px;
+      padding: 14px 16px 20px;
+    }
+
+    /* 详情抽屉底部固定官方查询/原文链接栏 */
+    .drawer-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-link-primary {
+      flex: 1;
+      min-width: 190px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .footer-link-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .footer-link-sec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid #bfd7dd;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .footer-link-sec:hover {
+      background: var(--primary-light);
+    }
+
+    .footer-hint {
+      width: 100%;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
     .kv-table {
@@ -803,18 +901,6 @@
       -webkit-user-select: text;
     }
 
-    .nmpa-link {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      color: var(--primary);
-      background: var(--primary-light);
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 500;
-    }
-
     .rel-section-title {
       font-size: 13px;
       font-weight: 600;
@@ -844,11 +930,13 @@
       padding: 7px 14px;
       font-size: 13px;
       color: #ffffff;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border-radius: 8px;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s;
+      max-width: 90vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -894,7 +982,7 @@
       <div class="brand-title-box" id="homeResetBtn" title="点击重置筛选并返回首页">
         <div class="title-line">
           <h1 class="site-title">临床输血产品检索目录</h1>
-          <span class="ver-badge" id="verTag">v3.2</span>
+          <span class="ver-badge" id="verTag">v3.2.1</span>
         </div>
         <div class="site-sub">NMPA 持证备案 · 参比室试剂 · 单采与PRP · 冷链运输</div>
       </div>
@@ -987,12 +1075,13 @@
     <button type="button" class="d-tab" data-dtab="related">同品牌配套</button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer" id="drawerFooter"></div>
 </aside>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  const UI_VERSION = '3.2';
+  const UI_VERSION = '3.2.1';
 
   const DOMAIN_META = {
     blood:       { icon: '🩸', name: '血型与相容性', short: '血型', cls: 'pill-blood', order: 1 },
@@ -1012,6 +1101,7 @@
     '室内质控品': '质控',
     '配套介质/稀释液': '稀释液',
     '滤器/耗材': '滤器耗材',
+    '其他/待人工归类': '输血耗材',
     '血小板免疫学': '血小板',
     '血栓弹力图(TEG/ROTEM)': 'TEG/ROTEM',
     '稀有血清与RUO': '稀有血清',
@@ -1022,24 +1112,56 @@
     '血站运输箱与冷媒': '运输箱/冷媒'
   };
 
-  // 严格按输血科临床优先顺序：仪器 -> 检测卡 -> 红细胞 -> 抗血清 -> 质控 -> 稀释液 -> 滤器耗材 -> 凝血/血小板 -> 稀有血清 -> 单采/PRP -> 冷链
-  const CAT_ORDER = [
-    '血型与配血仪器',
-    '血型检测卡',
-    '试剂红细胞',
-    '液体抗血清/其他试剂',
-    '室内质控品',
-    '配套介质/稀释液',
-    '滤器/耗材',
-    '血小板免疫学',
-    '血栓弹力图(TEG/ROTEM)',
-    '稀有血清与RUO',
-    '临床单采与治疗设备/耗材',
-    '临床PRP制备套盒',
-    '血站成分采集与处理设备/耗材',
-    '储血冷链与处理设备',
-    '血站运输箱与冷媒'
-  ];
+  const CAT_ICONS = {
+    '血型与配血仪器': '🔬',
+    '血型检测卡': '🩸',
+    '试剂红细胞': '🔴',
+    '液体抗血清/其他试剂': '🧪',
+    '室内质控品': '🎯',
+    '配套介质/稀释液': '💧',
+    '滤器/耗材': '🩹',
+    '其他/待人工归类': '🩹',
+    '血小板免疫学': '🧫',
+    '血栓弹力图(TEG/ROTEM)': '📈',
+    '稀有血清与RUO': '🧬',
+    '临床单采与治疗设备/耗材': '💉',
+    '临床PRP制备套盒': '💉',
+    '血站成分采集与处理设备/耗材': '💉',
+    '储血冷链与处理设备': '🧊',
+    '血站运输箱与冷媒': '❄️'
+  };
+
+  // 国家药监局官方各子库查询入口（按数据来源库精确匹配）
+  const NMPA_DB_LINKS = {
+    '境内器械注册': {
+      label: '境内医疗器械（注册）',
+      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff80808183cad7500183cb66fe690285#category=ylqx'
+    },
+    '境内一类备案': {
+      label: '境内医疗器械（备案）',
+      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff80808183cad7500183cb68075c02d7#category=ylqx'
+    },
+    '进口器械注册': {
+      label: '进口医疗器械（注册）',
+      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff808081830b103501838d4871b53543#category=ylqx'
+    },
+    '进口一类备案': {
+      label: '进口医疗器械（备案）',
+      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff808081830b103501838d49d7ce3572#category=ylqx'
+    },
+    '境内药品(生物制品)': {
+      label: '境内生产药品',
+      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html?itemId=ff80808183cad75001840881f848179f#category=yp'
+    },
+    '境外药品(生物制品)': {
+      label: '国家药监局药品库',
+      url: 'https://www.nmpa.gov.cn/datasearch/home-index.html#category=yp'
+    }
+  };
+  const NMPA_DEFAULT_DEVICE = {
+    label: '国家药监局医疗器械库',
+    url: 'https://www.nmpa.gov.cn/datasearch/home-index.html#category=ylqx'
+  };
 
   let ALL_ITEMS = [];
   let state = {
@@ -1064,7 +1186,7 @@
       if (c.includes('血站')) return 'prp_station';
       return 'prp_clin';
     }
-    if (d === 'coag' || d === 'coagulation' || c === '血栓弹力图(TEG/ROTEM)' || c === '血小板免疫学') {
+    if (d === 'teg' || d === 'coag' || d === 'coagulation' || c === '血栓弹力图(TEG/ROTEM)' || c === '血小板免疫学') {
       return 'coag';
     }
     if (d === 'ruo' || c === '稀有血清与RUO') {
@@ -1076,12 +1198,6 @@
     return 'blood';
   }
 
-  function getCatRank(cat) {
-    const idx = CAT_ORDER.indexOf(cat);
-    return idx === -1 ? 90 : idx + 1;
-  }
-
-  // 准入/注册级别权重：三类/药品(1) -> 二类(2) -> 参比室RUO(3) -> 一类备案(4)
   function getRegRank(reg) {
     const r = reg || '';
     if (r.includes('三类') || r.includes('药品') || r.includes('生物')) return 1;
@@ -1099,10 +1215,40 @@
     return 5;
   }
 
-  // 单条产品临床优先比较器：业务大类顺位 -> 注册级别 -> 效期状态 -> 品牌拼音 -> 原始序号
+  // 输血科临床优先顺位：三类/二类仪器 -> 检测卡 -> 红细胞 -> 抗血清 -> 质控 -> 稀释液 -> 一类离心机/耗材 -> 血小板/TEG -> 稀有血清 -> 单采/PRP -> 冷链
+  function getClinicalRank(item) {
+    const cat = item.cat || '';
+    const reg = item.reg || '';
+    const isHighReg = reg.includes('三类') || reg.includes('二类') || reg.includes('药品') || reg.includes('生物');
+
+    if (cat === '血型与配血仪器' && isHighReg) return 1;
+    if (cat === '血型检测卡') return isHighReg ? 2 : 7;
+    if (cat === '试剂红细胞') return isHighReg ? 3 : 7;
+    if (cat === '液体抗血清/其他试剂') return isHighReg ? 4 : 7;
+    if (cat === '室内质控品') return isHighReg ? 5 : 7;
+
+    if (cat === '配套介质/稀释液') return 6;
+    if (cat === '血型与配血仪器') return 7;
+    if (cat === '滤器/耗材' || cat === '其他/待人工归类') return 8;
+
+    if (cat === '血小板免疫学') return 9;
+    if (cat === '血栓弹力图(TEG/ROTEM)') return 10;
+
+    if (cat === '稀有血清与RUO') return 11;
+
+    if (cat === '临床单采与治疗设备/耗材') return 12;
+    if (cat === '临床PRP制备套盒') return 13;
+    if (cat === '血站成分采集与处理设备/耗材') return 14;
+
+    if (cat === '储血冷链与处理设备') return 15;
+    if (cat === '血站运输箱与冷媒') return 16;
+
+    return 99;
+  }
+
   function compareProducts(a, b) {
     return (
-      a._catRank - b._catRank ||
+      a._clinRank - b._clinRank ||
       a._regRank - b._regRank ||
       a._stRank - b._stRank ||
       (a.b || '').localeCompare(b.b || '', 'zh-CN') ||
@@ -1110,51 +1256,26 @@
     );
   }
 
-  // 品牌临床梯队计算：核心血型设备/试剂厂商(Tier 1) -> 质控/稀释液/一类离心机(Tier 2) -> 凝血/血小板(Tier 3) -> 稀有血清(Tier 4) -> 单采/PRP(Tier 5) -> 冷链(Tier 6)
   function computeBrandPriority(items) {
-    let bestCatRank = 99;
-    let bestCoreBloodRank = 99; // 持有三类/二类核心血型仪器/卡/红细胞/抗血清的最高顺位
+    let bestClinRank = 99;
+    let coreCount = 0;
     let bloodCount = 0;
 
     for (const it of items) {
-      if (it._catRank < bestCatRank) bestCatRank = it._catRank;
+      if (it._clinRank < bestClinRank) bestClinRank = it._clinRank;
+      if (it._clinRank <= 5) coreCount++;
       if (it._uDom === 'blood') bloodCount++;
-      if (it._catRank <= 4 && it._regRank <= 2) {
-        if (it._catRank < bestCoreBloodRank) bestCoreBloodRank = it._catRank;
-      }
     }
 
-    let tier = 6;
-    let subRank = bestCatRank;
-    if (bestCoreBloodRank <= 4) {
-      tier = 1;
-      subRank = bestCoreBloodRank;
-    } else if (bestCatRank <= 7) {
-      tier = 2;
-      subRank = bestCatRank;
-    } else if (bestCatRank <= 9) {
-      tier = 3; // 凝血与血小板
-      subRank = bestCatRank;
-    } else if (bestCatRank === 10) {
-      tier = 4; // 稀有血清与RUO
-      subRank = 10;
-    } else if (bestCatRank <= 13) {
-      tier = 5; // 单采/PRP
-      subRank = bestCatRank;
-    } else {
-      tier = 6; // 冷链
-      subRank = bestCatRank;
-    }
-
-    return { tier, subRank, bloodCount, totalCount: items.length };
+    return { bestClinRank, coreCount, bloodCount, totalCount: items.length };
   }
 
   function compareBrandGroups(a, b) {
     const pa = a.prio;
     const pb = b.prio;
     return (
-      pa.tier - pb.tier ||
-      pa.subRank - pb.subRank ||
+      pa.bestClinRank - pb.bestClinRank ||
+      pb.coreCount - pa.coreCount ||
       pb.bloodCount - pa.bloodCount ||
       pb.totalCount - pa.totalCount ||
       a.brand.localeCompare(b.brand, 'zh-CN')
@@ -1188,21 +1309,22 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove('show'), 1800);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  function copyText(text, label) {
+  function copyText(text, label, customMsg) {
     if (!text) return;
+    const done = () => {
+      showToast(customMsg || `已复制${label}：${text.slice(0, 24)}${text.length > 24 ? '...' : ''}`);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(`已复制${label}：${text.slice(0, 24)}${text.length > 24 ? '...' : ''}`);
-      }).catch(() => fallbackCopy(text, label));
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
     } else {
-      fallbackCopy(text, label);
+      fallbackCopy(text, done);
     }
   }
 
-  function fallbackCopy(text, label) {
+  function fallbackCopy(text, done) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -1211,7 +1333,7 @@
     ta.select();
     try {
       document.execCommand('copy');
-      showToast(`已复制${label}`);
+      if (done) done();
     } catch (e) {
       showToast('请长按或划选文字复制');
     }
@@ -1223,10 +1345,27 @@
     return sel.length > 0;
   }
 
+  function getNmpaSubDb(item) {
+    const srcLib = (item.f && item.f['数据来源库']) || '';
+    if (NMPA_DB_LINKS[srcLib]) return NMPA_DB_LINKS[srcLib];
+    const reg = item.reg || '';
+    const isImp = (item.o || '').includes('进口');
+    if (reg.includes('药品') || reg.includes('生物')) {
+      return isImp ? NMPA_DB_LINKS['境外药品(生物制品)'] : NMPA_DB_LINKS['境内药品(生物制品)'];
+    }
+    if (reg.includes('备案')) {
+      return isImp ? NMPA_DB_LINKS['进口一类备案'] : NMPA_DB_LINKS['境内一类备案'];
+    }
+    if (item.t === 'track1') {
+      return isImp ? NMPA_DB_LINKS['进口器械注册'] : NMPA_DB_LINKS['境内器械注册'];
+    }
+    return NMPA_DEFAULT_DEVICE;
+  }
+
   async function initData() {
     let ver = UI_VERSION;
     try {
-      const vRes = await fetch('version.json?t=' + Date.now());
+      const vRes = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
       if (vRes.ok) {
         const vObj = await vRes.json();
         ver = vObj.ui_v || vObj.v || UI_VERSION;
@@ -1240,8 +1379,7 @@
       if (dRes.ok) {
         raw = await dRes.json();
       } else {
-        const fbRes = await fetch('data_4.json?v=' + encodeURIComponent(ver));
-        raw = await fbRes.json();
+        throw new Error('HTTP ' + dRes.status);
       }
     } catch (err) {
       document.getElementById('statsText').textContent = '数据加载失败，请确认 data.json 已上传至同级目录';
@@ -1262,7 +1400,7 @@
         ...item,
         _idx: idx,
         _uDom: uDom,
-        _catRank: getCatRank(item.cat),
+        _clinRank: getClinicalRank(item),
         _regRank: getRegRank(item.reg),
         _stRank: getStatusRank(item.st),
         _mfr: mfr,
@@ -1402,7 +1540,6 @@
   function render() {
     const { items, tokens } = getFilteredItems();
 
-    // 构建品牌分组并按临床优先级排序
     const groups = new Map();
     items.forEach(it => {
       if (!groups.has(it.b)) {
@@ -1410,14 +1547,15 @@
           brand: it.b,
           origins: new Set(),
           items: [],
-          cats: new Set(),
+          catMinRank: new Map(),
           domains: new Map()
         });
       }
       const g = groups.get(it.b);
       g.origins.add(it.o);
       g.items.push(it);
-      g.cats.add(it.cat);
+      const prevRank = g.catMinRank.get(it.cat) ?? 99;
+      if (it._clinRank < prevRank) g.catMinRank.set(it.cat, it._clinRank);
       g.domains.set(it._uDom, (g.domains.get(it._uDom) || 0) + 1);
     });
 
@@ -1457,7 +1595,9 @@
       const originLabel = Array.from(g.origins).join('/');
       const isImp = originLabel.includes('进口');
 
-      const sortedCats = Array.from(g.cats).sort((a, b) => getCatRank(a) - getCatRank(b));
+      const sortedCats = Array.from(g.catMinRank.keys()).sort((a, b) =>
+        (g.catMinRank.get(a) ?? 99) - (g.catMinRank.get(b) ?? 99)
+      );
 
       const dotHtml = sortedCats.slice(0, 5).map(c =>
         `<span class="cat-dot-item">${escapeHtml(CAT_SHORT[c] || c)}</span>`
@@ -1483,15 +1623,26 @@
             </div>`
           : '';
 
-        const visibleItems = (activeSub === 'all' ? [...g.items] : g.items.filter(x => x.cat === activeSub))
-          .sort(compareProducts);
+        const catsToRender = activeSub === 'all' ? sortedCats : sortedCats.filter(c => c === activeSub);
+        const sectionsHtml = catsToRender.map(cName => {
+          const catItems = g.items.filter(x => x.cat === cName).sort(compareProducts);
+          return `
+            <div class="cat-section">
+              <div class="cat-section-head">
+                <span>${CAT_ICONS[cName] || '📄'} ${escapeHtml(cName)}</span>
+                <span class="cat-section-cnt">${catItems.length}</span>
+              </div>
+              <div class="prod-list">
+                ${catItems.map(it => renderProductCard(it, tokens, false)).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
 
         productsHtml = `
           <div class="brand-products">
             ${subBar}
-            <div class="prod-list">
-              ${visibleItems.map(it => renderProductCard(it, tokens, false)).join('')}
-            </div>
+            ${sectionsHtml}
           </div>
         `;
       }
@@ -1516,6 +1667,41 @@
     }).join('');
   }
 
+  function renderDrawerFooter(item) {
+    const footer = document.getElementById('drawerFooter');
+    const f = item.f || {};
+    const directUrl = f['来源URL'] || '';
+    const subDb = getNmpaSubDb(item);
+
+    if (directUrl && directUrl.includes('nmpa.gov.cn')) {
+      footer.innerHTML = `
+        <a class="footer-link-primary" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener">
+          🔗 直达国家药监局原始详情页
+        </a>
+        <a class="footer-link-sec" href="${escapeHtml(subDb.url)}" target="_blank" rel="noopener" data-nmpa-copy="${escapeHtml(item.c || '')}">
+          🔍 ${escapeHtml(subDb.label)}
+        </a>
+      `;
+    } else if (directUrl) {
+      const label = item.t === 'track2' ? '🔗 查看官方产品目录 (RUO)' : '🔗 查看血站招标 / 官方来源';
+      footer.innerHTML = `
+        <a class="footer-link-primary" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener">
+          ${label}
+        </a>
+        <a class="footer-link-sec" href="${escapeHtml(NMPA_DEFAULT_DEVICE.url)}" target="_blank" rel="noopener" data-nmpa-copy="${escapeHtml(item.n || '')}">
+          🔍 药监局核验
+        </a>
+      `;
+    } else {
+      footer.innerHTML = `
+        <a class="footer-link-primary" href="${escapeHtml(subDb.url)}" target="_blank" rel="noopener" data-nmpa-copy="${escapeHtml(item.c || item.n || '')}">
+          🔍 复制证号并跳转药监局查询（${escapeHtml(subDb.label)}）
+        </a>
+        <div class="footer-hint">点击自动复制编号「${escapeHtml(item.c || item.n || '')}」，在打开的国家药监局查询页直接粘贴即可核验原件</div>
+      `;
+    }
+  }
+
   function openDrawer(item, pushHistory = true) {
     state.currentItem = item;
     state.drawerTab = 'core';
@@ -1527,6 +1713,7 @@
     });
 
     renderDrawerContent();
+    renderDrawerFooter(item);
     document.getElementById('drawerMask').classList.add('open');
     const drawer = document.getElementById('detailDrawer');
     drawer.classList.add('open');
@@ -1572,19 +1759,22 @@
         ['储存条件及效期', f['产品储存条件及有效期'] || f['产品存储及有效期'] || '—'],
         ['批准/备案日期', f['批准日期/备案日期'] || '—']
       ];
-      const url = f['来源URL'] || '';
       body.innerHTML = `
         <table class="kv-table">
           ${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
         </table>
-        ${url ? `<a class="nmpa-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 查看国家药监局原始页面</a>` : ''}
       `;
     } else if (state.drawerTab === 'full') {
       const skipKeys = new Set(['重复出现次数', '建议用途分类', '分类依据']);
       const entries = Object.entries(f).filter(([k, v]) => !skipKeys.has(k) && v !== null && v !== '' && v !== 'NaT');
       body.innerHTML = `
         <table class="kv-table">
-          ${entries.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
+          ${entries.map(([k, v]) => {
+            const valHtml = (k === '来源URL' && String(v).startsWith('http'))
+              ? `<a href="${escapeHtml(v)}" target="_blank" rel="noopener" style="color:var(--primary);word-break:break-all;">${escapeHtml(v)}</a>`
+              : escapeHtml(v);
+            return `<tr><th>${escapeHtml(k)}</th><td>${valHtml}</td></tr>`;
+          }).join('')}
         </table>
       `;
     } else if (state.drawerTab === 'related') {
@@ -1751,6 +1941,16 @@
   });
   document.getElementById('copyCodeBtn').addEventListener('click', () => {
     if (state.currentItem) copyText(state.currentItem.c, '注册/备案号');
+  });
+
+  // 底部药监局跳转按钮：点击时先静默复制证号/关键词，再由浏览器正常打开新标签页
+  document.getElementById('drawerFooter').addEventListener('click', e => {
+    const link = e.target.closest('[data-nmpa-copy]');
+    if (!link) return;
+    const val = link.dataset.nmpaCopy;
+    if (val) {
+      copyText(val, '查询编号', `已复制「${val}」，请在打开的药监局页面粘贴查询`);
+    }
   });
 
   document.getElementById('drawerTabs').addEventListener('click', e => {
