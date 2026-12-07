@@ -7,24 +7,41 @@
   <title>临床输血产品检索目录</title>
   <style>
     :root {
-      --bg: #f5f7f9;
+      /* 方案 D：日系和纸暖白 + 静谧松青 */
+      --bg: #f7f7f5;
       --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --primary: #0f4c5c;
-      --primary-light: #e6f0f2;
-      --primary-hover: #0a3844;
-      --accent: #1d6f82;
+      --surface-soft: #f2f2ee;
+      --surface-hover: #f9faf8;
+      --hero-bg: #eef5f3;
+      --hero-border: #dbeae5;
+      --border: #e8e8e3;
+      --border-strong: #d5d7d1;
+
+      --text: #1c2423;
+      --text-secondary: #525c5a;
+      --text-muted: #7f8986;
+
+      --primary: #1b6b63;
+      --primary-hover: #14544e;
+      --primary-soft: #e6f3f1;
+      --primary-border: #c2e0db;
+
+      --crimson: #c2414b;
+      --crimson-soft: #fdf2f3;
+      --amber: #b46a1e;
+      --amber-soft: #fef7ec;
+
       --mark-bg: #fef08a;
-      --mark-text: #854d0e;
-      --radius: 10px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
-      --shadow-drawer: -4px 0 24px rgba(15, 23, 42, 0.14);
+      --mark-text: #713f12;
+
+      --radius-lg: 14px;
+      --radius: 11px;
+      --radius-sm: 8px;
+      --shadow-card: 0 1px 3px rgba(28, 36, 35, 0.04), 0 4px 12px rgba(28, 36, 35, 0.025);
+      --shadow-hover: 0 3px 10px rgba(27, 107, 99, 0.08), 0 1px 3px rgba(28, 36, 35, 0.04);
+      --shadow-drawer: -8px 0 32px rgba(28, 36, 35, 0.12);
+
+      --sidebar-w: 258px;
     }
 
     * {
@@ -42,43 +59,62 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
 
-    .topbar-inner {
-      max-width: 1200px;
+    /* 整体双栏应用壳 */
+    .app-shell {
+      max-width: 1400px;
       margin: 0 auto;
-      padding: 12px 16px 10px;
+      padding: 18px 20px 56px;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
     }
 
-    .header-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+    /* 左侧悬浮极简目录栏 */
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 14px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: #d7dbd8 transparent;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #d7dbd8;
+      border-radius: 99px;
     }
 
     .brand-title-box {
       cursor: pointer;
       user-select: none;
-      flex-shrink: 0;
+      padding: 2px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
     .title-line {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .site-title {
       margin: 0;
-      font-size: 19px;
+      font-size: 16.5px;
       font-weight: 700;
       color: var(--text);
       letter-spacing: -0.01em;
@@ -88,60 +124,291 @@
       display: inline-flex;
       align-items: center;
       padding: 1px 7px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--primary);
-      background: var(--primary-light);
-      border: 1px solid #bfd7dd;
-      border-radius: 6px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 99px;
+      flex-shrink: 0;
     }
 
     .site-sub {
-      margin-top: 2px;
-      font-size: 12px;
+      margin-top: 4px;
+      font-size: 11.5px;
       color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* 左侧 8 板块竖排导航 */
+    .side-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      padding: 0 8px 6px;
+      user-select: none;
+    }
+
+    .domain-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+      font-weight: 600;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.85;
+    }
+
+    .nav-item.active .nav-icon {
+      opacity: 1;
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-count {
+      color: var(--primary);
+    }
+
+    /* 左侧复合筛选区（分段胶囊） */
+    .side-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 4px;
+    }
+
+    .filter-group {
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .filter-group-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+    }
+
+    .seg-control.seg-2x2 {
+      grid-template-columns: repeat(2, 1fr);
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      padding: 5px 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .seg-control.seg-2x2 .seg-btn {
+      border-radius: 7px;
+      padding: 5px 6px;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(27, 107, 99, 0.22);
+    }
+
+    .side-reset-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: none;
+    }
+
+    .side-reset-btn.show {
+      display: block;
+    }
+
+    .side-reset-btn:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* 移动端顶栏（仅小屏显示） */
+    .mobile-header {
+      display: none;
+    }
+
+    /* 右侧主内容区 */
+    .main-pane {
+      min-width: 0;
+    }
+
+    /* 淡松青雾轻量搜索头区 */
+    .hero-card {
+      background: linear-gradient(135deg, #eef6f4 0%, #f3f7f5 100%);
+      border: 1px solid var(--hero-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-search-col {
+      flex: 1;
+      min-width: 280px;
     }
 
     .search-wrap {
       position: relative;
-      flex: 1;
-      min-width: 260px;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 1.8;
+      pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      height: 38px;
-      padding: 0 34px 0 13px;
+      height: 42px;
+      padding: 0 38px 0 40px;
       font-size: 16px;
       color: var(--text);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid #d5e4df;
+      border-radius: 99px;
       outline: none;
-      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 2px 8px rgba(27, 107, 99, 0.05);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     .search-input::placeholder {
-      font-size: 13px;
-      color: #94a3b8;
+      font-size: 13.5px;
+      color: #8f9b97;
     }
 
     .search-input:focus {
-      background: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.1);
+      box-shadow: 0 0 0 3px rgba(27, 107, 99, 0.12);
     }
 
     .search-clear {
       position: absolute;
-      right: 8px;
+      right: 11px;
       top: 50%;
       transform: translateY(-50%);
       width: 22px;
       height: 22px;
       border: none;
       border-radius: 50%;
-      background: #cbd5e1;
+      background: #cfd6d3;
       color: #ffffff;
       font-size: 14px;
       line-height: 1;
@@ -155,139 +422,184 @@
       display: flex;
     }
 
-    .domain-tabs {
+    .quick-tags {
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 10px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-
-    .domain-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-btn {
-      flex-shrink: 0;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-subtle);
-    }
-
-    .tab-btn.active {
-      color: #ffffff;
-      background: var(--primary);
-      border-color: var(--primary);
-      font-weight: 600;
-    }
-
-    .tab-count {
-      margin-left: 4px;
-      font-size: 11px;
-      opacity: 0.82;
-    }
-
-    .main-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 16px 48px;
-    }
-
-    .index-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .index-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 14px;
-      cursor: pointer;
-      user-select: none;
-      font-size: 13px;
-    }
-
-    .index-title {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .index-meta {
-      margin-left: 10px;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .index-toggle-icon {
-      color: var(--text-muted);
-      font-size: 12px;
-      transition: transform 0.2s;
-    }
-
-    .index-box.open .index-toggle-icon {
-      transform: rotate(180deg);
-    }
-
-    .index-body {
-      display: none;
-      padding: 4px 14px 12px;
-      border-top: 1px solid var(--border);
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    .index-box.open .index-body {
-      display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding-top: 10px;
+      margin-top: 10px;
     }
 
-    .brand-chip {
-      padding: 3px 9px;
+    .quick-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .quick-pill {
+      padding: 3px 10px;
       font-size: 12px;
       color: var(--text-secondary);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dce6e2;
+      border-radius: 99px;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
-    .brand-chip:hover {
-      border-color: var(--primary);
+    .quick-pill:hover {
+      background: var(--surface);
+      border-color: var(--primary-border);
       color: var(--primary);
     }
 
-    .brand-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
+    .hero-metrics {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-shrink: 0;
+      padding-left: 16px;
+      border-left: 1px solid #d8e7e2;
     }
 
-    .toolbar {
+    .metric-item {
+      text-align: left;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .metric-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    /* 品类复合筛选栏（支持多选叠加） */
+    .cat-filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cat-filter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cat-filter-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .cat-filter-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .cat-clear-btn {
+      border: none;
+      background: none;
+      padding: 2px 6px;
+      font-size: 11.5px;
+      color: var(--primary);
+      cursor: pointer;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .cat-clear-btn.show {
+      display: inline-block;
+    }
+
+    .cat-clear-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    .cat-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.14s;
+      user-select: none;
+    }
+
+    .cat-filter-chip:hover {
+      background: #eaece6;
+      color: var(--text);
+    }
+
+    .cat-filter-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .cat-filter-chip.zero {
+      opacity: 0.45;
+    }
+
+    .cat-chip-cnt {
+      font-size: 11px;
+      opacity: 0.72;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-filter-chip.active .cat-chip-cnt {
+      opacity: 0.9;
+    }
+
+    /* 工具栏 + 品牌快速索引 */
+    .toolbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 10px;
     }
 
@@ -298,106 +610,223 @@
       gap: 8px;
     }
 
-    .stats-text {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-right: 4px;
-    }
-
-    .filter-select {
-      height: 30px;
-      padding: 0 8px;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .active-brand-pill {
+    .index-toggle-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 30px;
-      padding: 0 10px;
+      padding: 5px 11px;
       font-size: 12.5px;
-      font-weight: 500;
-      color: var(--primary);
-      background: var(--primary-light);
-      border: 1px solid #bfd7dd;
-      border-radius: 7px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
     }
 
-    .active-brand-pill button {
-      border: none;
-      background: none;
+    .index-toggle-btn:hover {
+      border-color: var(--primary-border);
       color: var(--primary);
-      font-size: 14px;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
+    }
+
+    .index-toggle-btn .arrow {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .index-toggle-btn.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .stats-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .view-switch {
       display: inline-flex;
-      background: var(--surface);
+      padding: 3px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+      border-radius: 99px;
     }
 
     .view-btn {
-      padding: 5px 11px;
+      padding: 4px 12px;
       font-size: 12.5px;
       font-weight: 500;
       color: var(--text-secondary);
       background: transparent;
       border: none;
+      border-radius: 99px;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
     .view-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(28, 36, 35, 0.08);
+    }
+
+    /* 已激活复合筛选条件栏 */
+    .active-filters-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 7px 12px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
+      font-size: 12px;
+    }
+
+    .active-filters-bar.show {
+      display: flex;
+    }
+
+    .af-label {
+      color: var(--primary);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .af-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .af-tag button {
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 13px;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .af-clear-all {
+      margin-left: auto;
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* 品牌快速索引展开墙 */
+    .index-drawer {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    .index-drawer.open {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-chip {
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .brand-chip:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .brand-chip.active {
       background: var(--primary);
       color: #ffffff;
     }
 
+    /* 品牌卡片（无首字徽章，双行统一微胶囊，呼吸感留白） */
     .brand-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      margin-bottom: 8px;
-      box-shadow: var(--shadow-sm);
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-card);
       overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .brand-card:hover {
+      border-color: #d6dcd8;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .brand-card.expanded {
+      border-color: var(--primary-border);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
+      gap: 16px;
+      padding: 14px 18px;
       cursor: pointer;
       transition: background 0.12s;
     }
 
     .brand-row:hover {
-      background: #fafcfd;
+      background: var(--surface-hover);
     }
 
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .brand-main {
       min-width: 0;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .brand-line1 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .brand-name {
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 15.5px;
+      font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.01em;
       user-select: text;
       -webkit-user-select: text;
       word-break: break-word;
@@ -405,90 +834,150 @@
 
     .origin-tag {
       flex-shrink: 0;
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 1px 6px;
-      background: var(--surface-subtle);
-      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #3f625c;
+      background: #edf4f2;
+      border: 1px solid #d5e6e2;
+      padding: 1px 7px;
+      border-radius: 99px;
       user-select: none;
     }
 
     .origin-tag.imp {
-      color: #0369a1;
-      background: #f0f9ff;
+      color: #2b5984;
+      background: #edf4fb;
+      border-color: #d4e4f3;
     }
 
+    /* 第二行：统一的浅灰微胶囊（仪器 / 检测卡 / 红细胞 / 质控 / 稀释液） */
+    .brand-cat-pills {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cat-micro-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid #e6e7e1;
+      border-radius: 99px;
+      user-select: none;
+      transition: all 0.14s;
+    }
+
+    .cat-micro-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .cat-micro-pill.hit {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* 品牌卡片右侧：克制微色点领域胶囊 + 数量 + 展开箭头 */
     .brand-right {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
       justify-content: flex-end;
+      flex-shrink: 0;
     }
 
-    .cat-dots {
+    .domain-pills-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      user-select: none;
-    }
-
-    .cat-dot-item::before {
-      content: "• ";
-      color: var(--primary);
-      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
     }
 
     .domain-pill {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      gap: 5px;
+      padding: 3px 9px;
       font-size: 11.5px;
       font-weight: 500;
-      border-radius: 6px;
-      border: 1px solid transparent;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
       user-select: none;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .pill-blood { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
-    .pill-coag { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
-    .pill-ruo { color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe; }
-    .pill-prp-clin { color: #0f4c5c; background: #e6f0f2; border-color: #bfd7dd; }
-    .pill-prp-kit { color: #9a3412; background: #fff7ed; border-color: #fed7aa; }
-    .pill-prp-station { color: #1e40af; background: #eff6ff; border-color: #bfdbfe; }
-    .pill-cold { color: #0e7490; background: #ecfeff; border-color: #a5f3fc; }
+    .dp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-blood { background: #c2414b; }
+    .dot-coag { background: #1b6b63; }
+    .dot-ruo { background: #6d4aff; }
+    .dot-prp-clin { background: #0f6b7a; }
+    .dot-prp-kit { background: #c26d2d; }
+    .dot-prp-station { background: #2b5ea7; }
+    .dot-cold { background: #0e8399; }
 
     .brand-count-num {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--primary);
-      min-width: 22px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 26px;
       text-align: right;
+      font-variant-numeric: tabular-nums;
       user-select: none;
     }
 
-    .brand-expand-icon {
-      font-size: 16px;
-      color: #94a3b8;
-      width: 18px;
-      text-align: center;
+    .brand-expand-chevron {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border-radius: 6px;
+      transition: transform 0.2s, color 0.15s, background 0.15s;
       user-select: none;
-      transition: transform 0.18s;
     }
 
-    .brand-card.expanded .brand-expand-icon {
-      transform: rotate(45deg);
+    .brand-expand-chevron svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-card.expanded .brand-expand-chevron {
+      transform: rotate(180deg);
       color: var(--primary);
+      background: var(--primary-soft);
     }
 
+    /* 展开后的品牌内部产品区（清晰三级层次） */
     .brand-products {
       display: none;
       border-top: 1px solid var(--border);
-      background: #fbfcfd;
-      padding: 12px 14px 14px;
+      background: #fafaf7;
+      padding: 14px 18px 16px;
     }
 
     .brand-card.expanded .brand-products {
@@ -499,20 +988,27 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border);
+      margin-bottom: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px dashed var(--border-strong);
     }
 
     .sub-cat-pill {
-      padding: 3px 9px;
+      padding: 4px 10px;
       font-size: 12px;
+      font-weight: 500;
       color: var(--text-secondary);
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 99px;
       cursor: pointer;
       user-select: none;
+      transition: all 0.14s;
+    }
+
+    .sub-cat-pill:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
     }
 
     .sub-cat-pill.active {
@@ -522,25 +1018,26 @@
     }
 
     .cat-section {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .cat-section:last-child {
       margin-bottom: 0;
     }
 
+    /* 二级标题：13.5px + 左侧松青竖线 */
     .cat-section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
+      padding: 5px 11px;
+      margin-bottom: 9px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text);
-      background: #eef2f6;
+      background: #eff3f1;
       border-left: 3px solid var(--primary);
-      border-radius: 0 6px 6px 0;
+      border-radius: 0 7px 7px 0;
       user-select: none;
     }
 
@@ -548,43 +1045,56 @@
       font-size: 11.5px;
       font-weight: 600;
       color: var(--primary);
-      background: #ffffff;
-      padding: 0 7px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 8px;
+      border-radius: 99px;
+      border: 1px solid var(--primary-border);
+      font-variant-numeric: tabular-nums;
     }
 
+    /* 三级产品卡片网格（微缩进 8px 强化层级） */
     .prod-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 9px;
+      padding-left: 6px;
+    }
+
+    .flat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 10px;
     }
 
     .prod-card {
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 11px 13px;
       cursor: pointer;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     }
 
     .prod-card:hover {
-      border-color: var(--accent);
-      box-shadow: 0 2px 8px rgba(15, 76, 92, 0.08);
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
     }
 
-    .prod-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+    .flat-brand-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .prod-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text);
+      line-height: 1.4;
       user-select: text;
       -webkit-user-select: text;
       word-break: break-word;
@@ -595,60 +1105,62 @@
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
-      margin-top: 5px;
+      margin-top: 7px;
     }
 
     .mini-badge {
       font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--surface-subtle);
+      font-weight: 500;
+      padding: 1.5px 7px;
+      border-radius: 99px;
+      background: var(--surface-soft);
       color: var(--text-secondary);
       border: 1px solid var(--border);
       user-select: none;
     }
 
     .mini-badge.ded {
-      color: #7c2d12;
-      background: #fff7ed;
-      border-color: #fed7aa;
+      color: #8c4b18;
+      background: #fdf6ee;
+      border-color: #f3dcc2;
     }
 
     .mini-badge.open {
-      color: #065f46;
-      background: #ecfdf5;
-      border-color: #a7f3d0;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
     }
 
     .mini-badge.warn {
-      color: #b45309;
-      background: #fffbeb;
-      border-color: #fde68a;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: #f3dbb9;
     }
 
     .mini-badge.exp {
-      color: #b91c1c;
-      background: #fef2f2;
-      border-color: #fecaca;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border-color: #f4cdd1;
     }
 
     .prod-meta-line {
-      margin-top: 6px;
+      margin-top: 7px;
       font-size: 12px;
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
       user-select: text;
       -webkit-user-select: text;
       word-break: break-all;
     }
 
     .prod-snippet {
-      margin-top: 5px;
-      padding: 4px 7px;
-      font-size: 12px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
       color: var(--text-secondary);
-      background: #f8fafc;
-      border-left: 2px solid var(--accent);
-      border-radius: 0 4px 4px 0;
+      background: var(--surface-soft);
+      border-left: 2px solid var(--primary);
+      border-radius: 0 5px 5px 0;
       user-select: text;
       -webkit-user-select: text;
     }
@@ -657,29 +1169,16 @@
       background: var(--mark-bg);
       color: var(--mark-text);
       padding: 0 2px;
-      border-radius: 2px;
+      border-radius: 3px;
     }
 
-    .flat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-      gap: 9px;
-    }
-
-    .flat-brand-line {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--primary);
-      margin-bottom: 3px;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
+    /* 详情抽屉 */
     .drawer-mask {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(15, 23, 42, 0.36);
+      background: rgba(28, 36, 35, 0.34);
+      backdrop-filter: blur(2px);
       display: none;
     }
 
@@ -694,12 +1193,12 @@
       bottom: 0;
       z-index: 70;
       width: min(560px, 100vw);
-      background: #ffffff;
+      background: var(--surface);
       box-shadow: var(--shadow-drawer);
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 0.22s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .drawer.open {
@@ -707,9 +1206,9 @@
     }
 
     .drawer-header {
-      padding: 14px 16px 10px;
+      padding: 16px 18px 12px;
       border-bottom: 1px solid var(--border);
-      background: #ffffff;
+      background: var(--surface);
     }
 
     .drawer-top-bar {
@@ -735,15 +1234,20 @@
       height: 30px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--surface-subtle);
+      background: var(--surface-soft);
       color: var(--text-secondary);
       font-size: 18px;
       line-height: 1;
       cursor: pointer;
     }
 
+    .drawer-close:hover {
+      background: #eaece6;
+      color: var(--text);
+    }
+
     .drawer-sub {
-      margin-top: 4px;
+      margin-top: 5px;
       font-size: 13px;
       color: var(--primary);
       font-weight: 500;
@@ -761,33 +1265,33 @@
     .copy-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       padding: 4px 10px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-secondary);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 99px;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.14s;
     }
 
     .copy-btn:hover {
-      border-color: var(--primary);
+      border-color: var(--primary-border);
       color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
     }
 
     .drawer-tabs {
       display: flex;
       border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
-      padding: 0 16px;
+      background: #fafaf7;
+      padding: 0 18px;
     }
 
     .d-tab {
-      padding: 9px 14px;
+      padding: 10px 14px;
       font-size: 13px;
       font-weight: 500;
       color: var(--text-muted);
@@ -806,14 +1310,13 @@
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px 20px;
+      padding: 14px 18px 22px;
     }
 
-    /* 详情抽屉底部固定官方查询/原文链接栏 */
     .drawer-footer {
       border-top: 1px solid var(--border);
-      background: var(--surface-subtle);
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: #fafaf7;
+      padding: 11px 18px calc(11px + env(safe-area-inset-bottom));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -827,13 +1330,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
+      padding: 9px 14px;
       font-size: 13px;
       font-weight: 600;
       color: #ffffff;
       background: var(--primary);
       border: 1px solid var(--primary);
-      border-radius: 8px;
+      border-radius: 9px;
       text-decoration: none;
       cursor: pointer;
       transition: background 0.15s;
@@ -848,13 +1351,13 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-size: 12.5px;
       font-weight: 500;
       color: var(--primary);
-      background: #ffffff;
-      border: 1px solid #bfd7dd;
-      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
       text-decoration: none;
       cursor: pointer;
       transition: background 0.15s;
@@ -862,14 +1365,14 @@
     }
 
     .footer-link-sec:hover {
-      background: var(--primary-light);
+      background: var(--primary-soft);
     }
 
     .footer-hint {
       width: 100%;
       font-size: 11.5px;
       color: var(--text-muted);
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     .kv-table {
@@ -879,12 +1382,12 @@
     }
 
     .kv-table tr {
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f0f1ed;
     }
 
     .kv-table th {
-      width: 128px;
-      padding: 9px 8px 9px 0;
+      width: 124px;
+      padding: 9px 10px 9px 0;
       text-align: left;
       vertical-align: top;
       font-weight: 500;
@@ -902,23 +1405,28 @@
     }
 
     .rel-section-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--text-secondary);
       margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .rel-item {
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 9px;
       margin-bottom: 6px;
       cursor: pointer;
-      background: #ffffff;
+      background: var(--surface);
+      transition: border-color 0.14s, background 0.14s;
     }
 
     .rel-item:hover {
-      border-color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--surface-hover);
     }
 
     .toast {
@@ -927,11 +1435,11 @@
       bottom: 28px;
       transform: translateX(-50%) translateY(16px);
       z-index: 90;
-      padding: 7px 14px;
+      padding: 8px 16px;
       font-size: 13px;
       color: #ffffff;
-      background: rgba(15, 23, 42, 0.92);
-      border-radius: 8px;
+      background: rgba(28, 36, 35, 0.92);
+      border-radius: 99px;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s;
@@ -946,7 +1454,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 48px 16px;
+      padding: 52px 16px;
       color: var(--text-muted);
       font-size: 14px;
       background: var(--surface);
@@ -954,107 +1462,298 @@
       border-radius: var(--radius);
     }
 
-    @media (max-width: 680px) {
+    /* 响应式：<= 980px 切换为移动端/平板顶部导航 + 抽屉式筛选 */
+    @media (max-width: 980px) {
+      .app-shell {
+        display: block;
+        padding: 0 12px 48px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .sidebar.mobile-open {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 84vw);
+        max-height: 100vh;
+        z-index: 80;
+        border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+        box-shadow: 8px 0 32px rgba(28, 36, 35, 0.18);
+      }
+
+      .mobile-header {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 45;
+        background: rgba(247, 247, 245, 0.94);
+        backdrop-filter: blur(10px);
+        margin: 0 -12px 10px;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .m-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .m-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+      }
+
+      .m-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .m-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary);
+        background: var(--primary-soft);
+        border: 1px solid var(--primary-border);
+        border-radius: 99px;
+        cursor: pointer;
+      }
+
+      .m-domain-strip {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5d2 transparent;
+      }
+
+      .m-domain-strip::-webkit-scrollbar {
+        height: 4px;
+      }
+      .m-domain-strip::-webkit-scrollbar-thumb {
+        background: #cbd5d2;
+        border-radius: 99px;
+      }
+
+      .m-tab-pill {
+        flex-shrink: 0;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .m-tab-pill.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .hero-card {
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .hero-metrics {
+        width: 100%;
+        padding-left: 0;
+        border-left: none;
+        padding-top: 10px;
+        border-top: 1px solid #d8e7e2;
+        justify-content: space-around;
+      }
+
       .brand-row {
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
-        padding: 11px 13px;
+        gap: 10px;
+        padding: 12px 14px;
       }
+
       .brand-right {
         width: 100%;
         justify-content: space-between;
       }
-      .cat-dots {
-        display: none;
-      }
+
       .prod-list, .flat-grid {
         grid-template-columns: 1fr;
+        padding-left: 0;
       }
     }
   </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="header-row">
-      <div class="brand-title-box" id="homeResetBtn" title="点击重置筛选并返回首页">
-        <div class="title-line">
-          <h1 class="site-title">临床输血产品检索目录</h1>
-          <span class="ver-badge" id="verTag">v3.2.2</span>
+<div class="app-shell">
+  <!-- 移动端顶部栏 -->
+  <header class="mobile-header">
+    <div class="m-top-row">
+      <div class="m-title-wrap" id="mobileHomeReset">
+        <h1 class="m-title">临床输血产品检索目录</h1>
+        <span class="ver-badge" id="verTagMobile">v4.0</span>
+      </div>
+      <button type="button" class="m-filter-btn" id="mobileSidebarOpen">筛选与板块</button>
+    </div>
+    <nav class="m-domain-strip" id="mobileDomainTabs" aria-label="移动端产品领域切换"></nav>
+  </header>
+
+  <!-- 左侧悬浮极简目录与复合筛选栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-title-box" id="homeResetBtn" title="点击重置全部筛选并返回首页">
+      <div class="title-line">
+        <h1 class="site-title">临床输血产品检索目录</h1>
+        <span class="ver-badge" id="verTag">v4.0</span>
+      </div>
+      <div class="site-sub">NMPA 持证备案 · 参比室 RUO · 单采与 PRP · 血站冷链</div>
+    </div>
+
+    <div class="side-section-label">业务板块</div>
+    <nav class="domain-nav" id="domainTabs" aria-label="产品领域切换"></nav>
+
+    <div class="side-divider"></div>
+
+    <div class="filter-group">
+      <div class="filter-group-head">
+        <span class="filter-group-title">产地来源</span>
+      </div>
+      <div class="seg-control" id="originSeg" role="group" aria-label="产地筛选">
+        <button type="button" class="seg-btn active" data-val="all">全部</button>
+        <button type="button" class="seg-btn" data-val="国产">国产</button>
+        <button type="button" class="seg-btn" data-val="进口">进口</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group-head">
+        <span class="filter-group-title">效期状态</span>
+      </div>
+      <div class="seg-control seg-2x2" id="statusSeg" role="group" aria-label="效期筛选">
+        <button type="button" class="seg-btn active" data-val="all">全部</button>
+        <button type="button" class="seg-btn" data-val="有效">有效</button>
+        <button type="button" class="seg-btn" data-val="1年内临期">1年内临期</button>
+        <button type="button" class="seg-btn" data-val="无固定效期/见说明">备案/无固定</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group-head">
+        <span class="filter-group-title">仪器配套</span>
+      </div>
+      <div class="seg-control" id="pairSeg" role="group" aria-label="配套筛选">
+        <button type="button" class="seg-btn active" data-val="all">全部</button>
+        <button type="button" class="seg-btn" data-val="dedicated">专机</button>
+        <button type="button" class="seg-btn" data-val="open">开放</button>
+      </div>
+    </div>
+
+    <button type="button" class="side-reset-btn" id="sideResetBtn">重置全部筛选条件</button>
+  </aside>
+
+  <!-- 右侧主内容区 -->
+  <main class="main-pane">
+    <!-- 淡松青雾搜索头区 -->
+    <section class="hero-card">
+      <div class="hero-search-col">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.5" y2="16.5"></line></svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜索产品、品牌、注册证号、型号（支持空格多词组合，如：德祥 抗人球）"
+            autocomplete="off"
+          />
+          <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索">×</button>
         </div>
-        <div class="site-sub">NMPA 持证备案 · 参比室试剂 · 单采与PRP · 冷链运输</div>
+        <div class="quick-tags" id="quickTags">
+          <span class="quick-label">快捷检索：</span>
+          <button type="button" class="quick-pill" data-q="微柱凝胶">微柱凝胶</button>
+          <button type="button" class="quick-pill" data-q="抗人球蛋白">抗人球蛋白</button>
+          <button type="button" class="quick-pill" data-q="不规则抗体">不规则抗体</button>
+          <button type="button" class="quick-pill" data-q="血栓弹力图">血栓弹力图</button>
+          <button type="button" class="quick-pill" data-q="冷媒">2~6℃冷媒</button>
+        </div>
       </div>
 
-      <div class="search-wrap">
-        <input
-          type="search"
-          id="searchInput"
-          class="search-input"
-          placeholder="搜索产品、品牌、证号、型号（支持空格多词组合，如：麦科田 抗人球）"
-          autocomplete="off"
-        />
-        <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索">×</button>
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <div class="metric-val" id="metricTotal">—</div>
+          <div class="metric-sub">收录产品</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-val" id="metricBrands">—</div>
+          <div class="metric-sub">国内外品牌</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-val" id="metricNmpa">—</div>
+          <div class="metric-sub"><span class="metric-dot"></span>NMPA 详情直链</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 品类复合筛选栏（支持多选叠加，与产地/效期/配套/搜索实时复合） -->
+    <section class="cat-filter-card" aria-label="细分品类多选筛选">
+      <div class="cat-filter-head">
+        <div class="cat-filter-title">
+          产品品类筛选
+          <span class="cat-filter-hint">支持多选，可与左侧产地 / 效期 / 配套自由复合</span>
+        </div>
+        <button type="button" class="cat-clear-btn" id="clearCatsBtn">清空已选品类</button>
+      </div>
+      <div class="cat-chip-wrap" id="catFilterBar"></div>
+    </section>
+
+    <!-- 工具栏 -->
+    <div class="toolbar-row">
+      <div class="toolbar-left">
+        <button type="button" class="index-toggle-btn" id="brandIndexToggle">
+          <span>品牌快速索引</span>
+          <span class="tabular" id="indexBrandCount" style="color:var(--primary);font-weight:600;">0</span>
+          <span class="arrow">▼</span>
+        </button>
+        <span class="stats-text" id="statsText">正在加载数据...</span>
+      </div>
+
+      <div class="view-switch" role="group" aria-label="视图切换">
+        <button type="button" class="view-btn active" id="viewBrandBtn">按品牌</button>
+        <button type="button" class="view-btn" id="viewProdBtn">按产品</button>
       </div>
     </div>
 
-    <nav class="domain-tabs" id="domainTabs" aria-label="产品领域切换">
-      <button class="tab-btn active" data-tab="all">全部产品<span class="tab-count" id="cnt-all"></span></button>
-      <button class="tab-btn" data-tab="blood">🩸 血型与相容性<span class="tab-count" id="cnt-blood"></span></button>
-      <button class="tab-btn" data-tab="coag">🧪 凝血与血小板<span class="tab-count" id="cnt-coag"></span></button>
-      <button class="tab-btn" data-tab="ruo">🧬 稀有血清与RUO<span class="tab-count" id="cnt-ruo"></span></button>
-      <button class="tab-btn" data-tab="prp_clin">💉 临床单采与治疗<span class="tab-count" id="cnt-prp_clin"></span></button>
-      <button class="tab-btn" data-tab="prp_kit">💉 临床PRP制备套盒<span class="tab-count" id="cnt-prp_kit"></span></button>
-      <button class="tab-btn" data-tab="prp_station">💉 血站成分采集<span class="tab-count" id="cnt-prp_station"></span></button>
-      <button class="tab-btn" data-tab="cold">❄️ 血站冷链与冷媒<span class="tab-count" id="cnt-cold"></span></button>
-    </nav>
-  </div>
-</header>
+    <!-- 已激活复合筛选条件胶囊条 -->
+    <div class="active-filters-bar" id="activeFiltersBar"></div>
 
-<main class="main-container">
-  <section class="index-box" id="brandIndexBox">
-    <div class="index-header" id="brandIndexToggle">
-      <div>
-        <span class="index-title">品牌快速索引</span>
-        <span class="index-meta" id="indexBrandCount">0 个品牌</span>
-      </div>
-      <span class="index-toggle-icon">▼</span>
-    </div>
-    <div class="index-body" id="brandIndexBody"></div>
-  </section>
+    <!-- 品牌快速索引展开区 -->
+    <section class="index-drawer" id="brandIndexDrawer"></section>
 
-  <div class="toolbar">
-    <div class="toolbar-left">
-      <span class="stats-text" id="statsText">正在加载数据...</span>
-      <select id="originFilter" class="filter-select" aria-label="国产/进口筛选">
-        <option value="all">国产/进口：全部</option>
-        <option value="国产">仅国产</option>
-        <option value="进口">仅进口</option>
-      </select>
-      <select id="statusFilter" class="filter-select" aria-label="效期状态筛选">
-        <option value="all">效期：全部</option>
-        <option value="有效">有效</option>
-        <option value="1年内临期">1年内临期</option>
-        <option value="无固定效期/见说明">无固定效期/备案</option>
-      </select>
-      <select id="pairFilter" class="filter-select" aria-label="配套属性筛选">
-        <option value="all">配套：全部</option>
-        <option value="dedicated">专机专用</option>
-        <option value="open">通用开放</option>
-      </select>
-      <span id="selectedBrandWrap"></span>
-    </div>
+    <!-- 主列表区域 -->
+    <div id="contentArea"></div>
+  </main>
+</div>
 
-    <div class="view-switch">
-      <button type="button" class="view-btn active" id="viewBrandBtn">🏢 按品牌</button>
-      <button type="button" class="view-btn" id="viewProdBtn">📦 按产品</button>
-    </div>
-  </div>
-
-  <div id="contentArea"></div>
-</main>
-
+<!-- 遮罩与右侧详情抽屉 -->
 <div class="drawer-mask" id="drawerMask"></div>
 <aside class="drawer" id="detailDrawer" aria-hidden="true">
   <div class="drawer-header">
@@ -1064,9 +1763,9 @@
     </div>
     <div class="drawer-sub" id="drawerBrandSub"></div>
     <div class="copy-bar">
-      <button type="button" class="copy-btn" id="copyNameBtn">📋 复制产品名</button>
-      <button type="button" class="copy-btn" id="copyBrandBtn">🏢 复制厂家名</button>
-      <button type="button" class="copy-btn" id="copyCodeBtn">🔖 复制证号</button>
+      <button type="button" class="copy-btn" id="copyNameBtn">复制产品名</button>
+      <button type="button" class="copy-btn" id="copyBrandBtn">复制厂家名</button>
+      <button type="button" class="copy-btn" id="copyCodeBtn">复制证号</button>
     </div>
   </div>
   <div class="drawer-tabs" id="drawerTabs">
@@ -1081,17 +1780,74 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const UI_VERSION = '3.2.2';
+  const UI_VERSION = '4.0';
 
-  const DOMAIN_META = {
-    blood:       { icon: '🩸', name: '血型与相容性', short: '血型', cls: 'pill-blood', order: 1 },
-    coag:        { icon: '🧪', name: '凝血与血小板', short: '凝血/血小板', cls: 'pill-coag', order: 2 },
-    ruo:         { icon: '🧬', name: '稀有血清与RUO', short: 'RUO', cls: 'pill-ruo', order: 3 },
-    prp_clin:    { icon: '💉', name: '临床单采与治疗', short: '临床单采', cls: 'pill-prp-clin', order: 4 },
-    prp_kit:     { icon: '💉', name: '临床PRP制备套盒', short: 'PRP套盒', cls: 'pill-prp-kit', order: 5 },
-    prp_station: { icon: '💉', name: '血站成分采集', short: '血站成分', cls: 'pill-prp-station', order: 6 },
-    cold:        { icon: '❄️', name: '血站冷链与冷媒', short: '冷链', cls: 'pill-cold', order: 7 }
-  };
+  const DOMAIN_LIST = [
+    {
+      key: 'all',
+      name: '全部产品',
+      short: '全部',
+      svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect>'
+    },
+    {
+      key: 'blood',
+      name: '血型与相容性',
+      short: '血型',
+      dotCls: 'dot-blood',
+      order: 1,
+      svg: '<path d="M12 2.8C12 2.8 6 9.6 6 14a6 6 0 0 0 12 0c0-4.4-6-11.2-6-11.2z"></path>'
+    },
+    {
+      key: 'coag',
+      name: '凝血与血小板',
+      short: '凝血/血小板',
+      dotCls: 'dot-coag',
+      order: 2,
+      svg: '<path d="M3 12h4l2.2-5 4.2 10 2.4-5H21"></path>'
+    },
+    {
+      key: 'ruo',
+      name: '稀有血清与RUO',
+      short: 'RUO',
+      dotCls: 'dot-ruo',
+      order: 3,
+      svg: '<path d="M9 3h6"></path><path d="M10 3v5.5L5.2 17a2.5 2.5 0 0 0 2.2 3.7h9.2a2.5 2.5 0 0 0 2.2-3.7L14 8.5V3"></path><path d="M7.8 14h8.4"></path>'
+    },
+    {
+      key: 'prp_clin',
+      name: '临床单采与治疗',
+      short: '临床单采',
+      dotCls: 'dot-prp-clin',
+      order: 4,
+      svg: '<path d="M4.5 19.5l4-4"></path><path d="M14.5 4.5l5 5"></path><path d="M17 7l-8.5 8.5a2.1 2.1 0 0 1-3 0l-.5-.5a2.1 2.1 0 0 1 0-3L13.5 3.5"></path><path d="M10 10l4 4"></path>'
+    },
+    {
+      key: 'prp_kit',
+      name: '临床PRP制备套盒',
+      short: 'PRP套盒',
+      dotCls: 'dot-prp-kit',
+      order: 5,
+      svg: '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M12 11v5"></path><path d="M9.5 13.5h5"></path>'
+    },
+    {
+      key: 'prp_station',
+      name: '血站成分采集',
+      short: '血站成分',
+      dotCls: 'dot-prp-station',
+      order: 6,
+      svg: '<rect x="6" y="4" width="12" height="15" rx="3"></rect><path d="M9 4V2.5"></path><path d="M15 4V2.5"></path><path d="M6 12h12"></path><path d="M12 19v2.5"></path>'
+    },
+    {
+      key: 'cold',
+      name: '血站冷链与冷媒',
+      short: '冷链',
+      dotCls: 'dot-cold',
+      order: 7,
+      svg: '<path d="M12 3v18"></path><path d="M4.2 7.5l15.6 9"></path><path d="M19.8 7.5l-15.6 9"></path><path d="M9.5 5l2.5 2 2.5-2"></path><path d="M9.5 19l2.5-2 2.5 2"></path>'
+    }
+  ];
+
+  const DOMAIN_META = Object.fromEntries(DOMAIN_LIST.filter(d => d.key !== 'all').map(d => [d.key, d]));
 
   const CAT_SHORT = {
     '血型与配血仪器': '仪器',
@@ -1112,54 +1868,35 @@
     '血站运输箱与冷媒': '运输箱/冷媒'
   };
 
-  const CAT_ICONS = {
-    '血型与配血仪器': '🔬',
-    '血型检测卡': '🩸',
-    '试剂红细胞': '🔴',
-    '液体抗血清/其他试剂': '🧪',
-    '室内质控品': '🎯',
-    '配套介质/稀释液': '💧',
-    '滤器/耗材': '🩹',
-    '其他/待人工归类': '🩹',
-    '血小板免疫学': '🧫',
-    '血栓弹力图(TEG/ROTEM)': '📈',
-    '稀有血清与RUO': '🧬',
-    '临床单采与治疗设备/耗材': '💉',
-    '临床PRP制备套盒': '💉',
-    '血站成分采集与处理设备/耗材': '💉',
-    '储血冷链与处理设备': '🧊',
-    '血站运输箱与冷媒': '❄️'
-  };
+  const CAT_ORDER = [
+    '血型与配血仪器',
+    '血型检测卡',
+    '试剂红细胞',
+    '液体抗血清/其他试剂',
+    '室内质控品',
+    '配套介质/稀释液',
+    '滤器/耗材',
+    '其他/待人工归类',
+    '血小板免疫学',
+    '血栓弹力图(TEG/ROTEM)',
+    '稀有血清与RUO',
+    '临床单采与治疗设备/耗材',
+    '临床PRP制备套盒',
+    '血站成分采集与处理设备/耗材',
+    '储血冷链与处理设备',
+    '血站运输箱与冷媒'
+  ];
 
-  // 国家药监局新版官方查询入口（直达医疗器械/药品查询页，避免旧域名中转页）
   const NMPA_DEVICE_SEARCH_URL = 'https://datasearch.nmpa.gov.cn/datasearch/home-index.html#category=ylqx';
   const NMPA_DRUG_SEARCH_URL = 'https://datasearch.nmpa.gov.cn/datasearch/home-index.html#category=yp';
 
   const NMPA_DB_LINKS = {
-    '境内器械注册': {
-      label: '境内医疗器械（注册）',
-      url: NMPA_DEVICE_SEARCH_URL
-    },
-    '境内一类备案': {
-      label: '境内医疗器械（备案）',
-      url: NMPA_DEVICE_SEARCH_URL
-    },
-    '进口器械注册': {
-      label: '进口医疗器械（注册）',
-      url: NMPA_DEVICE_SEARCH_URL
-    },
-    '进口一类备案': {
-      label: '进口医疗器械（备案）',
-      url: NMPA_DEVICE_SEARCH_URL
-    },
-    '境内药品(生物制品)': {
-      label: '境内生产药品',
-      url: NMPA_DRUG_SEARCH_URL
-    },
-    '境外药品(生物制品)': {
-      label: '国家药监局药品库',
-      url: NMPA_DRUG_SEARCH_URL
-    }
+    '境内器械注册': { label: '境内医疗器械（注册）', url: NMPA_DEVICE_SEARCH_URL },
+    '境内一类备案': { label: '境内医疗器械（备案）', url: NMPA_DEVICE_SEARCH_URL },
+    '进口器械注册': { label: '进口医疗器械（注册）', url: NMPA_DEVICE_SEARCH_URL },
+    '进口一类备案': { label: '进口医疗器械（备案）', url: NMPA_DEVICE_SEARCH_URL },
+    '境内药品(生物制品)': { label: '境内生产药品', url: NMPA_DRUG_SEARCH_URL },
+    '境外药品(生物制品)': { label: '国家药监局药品库', url: NMPA_DRUG_SEARCH_URL }
   };
   const NMPA_DEFAULT_DEVICE = {
     label: '国家药监局医疗器械库',
@@ -1180,6 +1917,7 @@
   let ALL_ITEMS = [];
   let state = {
     tab: 'all',
+    cats: new Set(),      // 多选细分类复合筛选
     query: '',
     origin: 'all',
     status: 'all',
@@ -1212,6 +1950,11 @@
     return 'blood';
   }
 
+  function getCatOrderRank(cat) {
+    const idx = CAT_ORDER.indexOf(cat);
+    return idx === -1 ? 99 : idx;
+  }
+
   function getRegRank(reg) {
     const r = reg || '';
     if (r.includes('三类') || r.includes('药品') || r.includes('生物')) return 1;
@@ -1229,7 +1972,6 @@
     return 5;
   }
 
-  // 输血科临床优先顺位：三类/二类仪器 -> 检测卡 -> 红细胞 -> 抗血清 -> 质控 -> 稀释液 -> 一类离心机/耗材 -> 血小板/TEG -> 稀有血清 -> 单采/PRP -> 冷链
   function getClinicalRank(item) {
     const cat = item.cat || '';
     const reg = item.reg || '';
@@ -1377,7 +2119,29 @@
     return NMPA_DEFAULT_DEVICE;
   }
 
+  function buildDomainNavDom() {
+    const desktopNav = document.getElementById('domainTabs');
+    desktopNav.innerHTML = DOMAIN_LIST.map(d => `
+      <button type="button" class="nav-item${d.key === 'all' ? ' active' : ''}" data-tab="${d.key}">
+        <span class="nav-item-left">
+          <svg class="nav-icon" viewBox="0 0 24 24">${d.svg}</svg>
+          <span class="nav-label">${d.name}</span>
+        </span>
+        <span class="nav-count" id="cnt-${d.key}">0</span>
+      </button>
+    `).join('');
+
+    const mobileNav = document.getElementById('mobileDomainTabs');
+    mobileNav.innerHTML = DOMAIN_LIST.map(d => `
+      <button type="button" class="m-tab-pill${d.key === 'all' ? ' active' : ''}" data-tab="${d.key}">
+        ${d.name} <span id="mcnt-${d.key}"></span>
+      </button>
+    `).join('');
+  }
+
   async function initData() {
+    buildDomainNavDom();
+
     let ver = UI_VERSION;
     try {
       const vRes = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1387,6 +2151,7 @@
       }
     } catch (e) {}
     document.getElementById('verTag').textContent = 'v' + ver;
+    document.getElementById('verTagMobile').textContent = 'v' + ver;
 
     let raw = [];
     try {
@@ -1407,8 +2172,9 @@
       const mfr = f['生产厂家/注册人'] || f['注册人名称'] || f['备案人名称'] || item.b || '';
       const agent = f['代理人名称'] || f['代理人'] || '';
       const comp = f['结构及组成/主要组成成分'] || f['产品描述/主要组成成分'] || '';
+      const catShort = CAT_SHORT[item.cat] || item.cat || '';
       const searchBlob = [
-        item.n, item.b, mfr, agent, item.c, item.sp, item.al, item.cat, item.pu, comp
+        item.n, item.b, mfr, agent, item.c, item.sp, item.al, item.cat, catShort, item.pu, comp
       ].filter(Boolean).join(' ').toLowerCase();
 
       return {
@@ -1424,43 +2190,65 @@
       };
     });
 
-    updateTabCounts();
+    updateGlobalMetricsAndCounts();
     render();
   }
 
-  function updateTabCounts() {
+  function updateGlobalMetricsAndCounts() {
     const counts = { all: ALL_ITEMS.length };
+    const brandSet = new Set();
+    let nmpaDirect = 0;
+
     Object.keys(DOMAIN_META).forEach(k => counts[k] = 0);
     ALL_ITEMS.forEach(it => {
       if (counts[it._uDom] !== undefined) counts[it._uDom]++;
+      if (it.b) brandSet.add(it.b);
+      const url = (it.f && it.f['来源URL']) || '';
+      if (url.includes('search-info.html?nmpa=')) nmpaDirect++;
     });
+
     Object.entries(counts).forEach(([k, v]) => {
       const el = document.getElementById('cnt-' + k);
-      if (el) el.textContent = ` (${v})`;
+      if (el) el.textContent = v;
+      const mel = document.getElementById('mcnt-' + k);
+      if (mel) mel.textContent = v;
     });
+
+    document.getElementById('metricTotal').textContent = ALL_ITEMS.length.toLocaleString();
+    document.getElementById('metricBrands').textContent = brandSet.size.toLocaleString();
+    document.getElementById('metricNmpa').textContent = nmpaDirect.toLocaleString();
+  }
+
+  function matchesBaseFilters(item, tokens, ignoreCats = false) {
+    if (state.tab !== 'all' && item._uDom !== state.tab) return false;
+    if (!ignoreCats && state.cats.size > 0 && !state.cats.has(item.cat)) return false;
+    if (state.origin !== 'all' && item.o !== state.origin) return false;
+    if (state.status !== 'all' && item.st !== state.status) return false;
+    if (state.pair !== 'all' && item.pt !== state.pair) return false;
+    if (state.brand && item.b !== state.brand) return false;
+
+    if (tokens.length > 0) {
+      for (const t of tokens) {
+        if (!item._searchBlob.includes(t)) return false;
+      }
+    }
+    return true;
   }
 
   function getFilteredItems() {
     const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-
     const matched = [];
-    for (const item of ALL_ITEMS) {
-      if (state.tab !== 'all' && item._uDom !== state.tab) continue;
-      if (state.origin !== 'all' && item.o !== state.origin) continue;
-      if (state.status !== 'all' && item.st !== state.status) continue;
-      if (state.pair !== 'all' && item.pt !== state.pair) continue;
-      if (state.brand && item.b !== state.brand) continue;
+    const catCountsBeforeCatFilter = new Map();
 
-      if (tokens.length > 0) {
-        let ok = true;
-        for (const t of tokens) {
-          if (!item._searchBlob.includes(t)) {
-            ok = false;
-            break;
-          }
-        }
-        if (!ok) continue;
+    for (const item of ALL_ITEMS) {
+      const passWithoutCat = matchesBaseFilters(item, tokens, true);
+      if (passWithoutCat) {
+        catCountsBeforeCatFilter.set(item.cat, (catCountsBeforeCatFilter.get(item.cat) || 0) + 1);
+      } else {
+        continue;
       }
+
+      if (state.cats.size > 0 && !state.cats.has(item.cat)) continue;
 
       let score = 0;
       if (tokens.length > 0) {
@@ -1484,12 +2272,94 @@
     } else {
       matched.sort((a, b) => compareProducts(a.item, b.item));
     }
-    return { items: matched.map(m => m.item), tokens };
+    return { items: matched.map(m => m.item), tokens, catCountsBeforeCatFilter };
+  }
+
+  function renderCategoryFilterBar(catCountsBeforeCatFilter) {
+    // 找出当前板块下存在的全部品类，按临床顺位排列
+    const domainCats = new Set();
+    ALL_ITEMS.forEach(it => {
+      if (state.tab === 'all' || it._uDom === state.tab) {
+        if (it.cat) domainCats.add(it.cat);
+      }
+    });
+    const sortedCats = Array.from(domainCats).sort((a, b) => getCatOrderRank(a) - getCatOrderRank(b));
+
+    const bar = document.getElementById('catFilterBar');
+    bar.innerHTML = sortedCats.map(cat => {
+      const cnt = catCountsBeforeCatFilter.get(cat) || 0;
+      const isAct = state.cats.has(cat);
+      const label = CAT_SHORT[cat] || cat;
+      return `
+        <button type="button" class="cat-filter-chip${isAct ? ' active' : ''}${cnt === 0 && !isAct ? ' zero' : ''}" data-fcat="${escapeHtml(cat)}" title="${escapeHtml(cat)}">
+          <span>${escapeHtml(label)}</span>
+          <span class="cat-chip-cnt">${cnt}</span>
+        </button>
+      `;
+    }).join('');
+
+    document.getElementById('clearCatsBtn').classList.toggle('show', state.cats.size > 0);
+  }
+
+  function renderActiveFiltersBar() {
+    const tags = [];
+    if (state.tab !== 'all') {
+      const dm = DOMAIN_META[state.tab];
+      if (dm) tags.push({ key: 'tab', label: `板块：${dm.name}` });
+    }
+    state.cats.forEach(cat => {
+      tags.push({ key: 'cat', val: cat, label: `品类：${CAT_SHORT[cat] || cat}` });
+    });
+    if (state.origin !== 'all') tags.push({ key: 'origin', label: `产地：${state.origin}` });
+    if (state.status !== 'all') tags.push({ key: 'status', label: `效期：${state.status}` });
+    if (state.pair !== 'all') tags.push({ key: 'pair', label: `配套：${state.pair === 'dedicated' ? '专机专用' : '通用开放'}` });
+    if (state.brand) tags.push({ key: 'brand', label: `品牌：${state.brand}` });
+    if (state.query.trim()) tags.push({ key: 'query', label: `关键词：${state.query.trim()}` });
+
+    const bar = document.getElementById('activeFiltersBar');
+    const sideReset = document.getElementById('sideResetBtn');
+    const hasFilters = tags.length > 0;
+    bar.classList.toggle('show', hasFilters);
+    sideReset.classList.toggle('show', hasFilters);
+
+    if (!hasFilters) {
+      bar.innerHTML = '';
+      return;
+    }
+
+    bar.innerHTML = `
+      <span class="af-label">当前复合筛选：</span>
+      ${tags.map(t => `
+        <span class="af-tag">
+          ${escapeHtml(t.label)}
+          <button type="button" data-af-clear="${t.key}" data-af-val="${escapeHtml(t.val || '')}" aria-label="移除筛选">×</button>
+        </span>
+      `).join('')}
+      <button type="button" class="af-clear-all" id="afClearAllBtn">清空全部</button>
+    `;
+  }
+
+  function syncSidebarVisuals() {
+    document.querySelectorAll('#domainTabs .nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === state.tab);
+    });
+    document.querySelectorAll('#mobileDomainTabs .m-tab-pill').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === state.tab);
+    });
+    document.querySelectorAll('#originSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.origin);
+    });
+    document.querySelectorAll('#statusSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.status);
+    });
+    document.querySelectorAll('#pairSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.pair);
+    });
   }
 
   function renderBrandIndex(sortedBrandGroups) {
-    document.getElementById('indexBrandCount').textContent = `${sortedBrandGroups.length} 个品牌`;
-    const body = document.getElementById('brandIndexBody');
+    document.getElementById('indexBrandCount').textContent = `${sortedBrandGroups.length}`;
+    const body = document.getElementById('brandIndexDrawer');
     body.innerHTML = sortedBrandGroups.map(g => {
       const act = state.brand === g.brand ? ' active' : '';
       return `<button type="button" class="brand-chip${act}" data-brand="${escapeHtml(g.brand)}">${escapeHtml(g.brand)} (${g.items.length})</button>`;
@@ -1525,23 +2395,21 @@
     const shortCat = CAT_SHORT[item.cat] || item.cat;
     const ptBadge = item.pt === 'dedicated'
       ? `<span class="mini-badge ded">专机配套${item.md && item.md.length ? ' · ' + escapeHtml(item.md.slice(0, 2).join('/')) : ''}</span>`
-      : `<span class="mini-badge open">通用开放</span>`;
+      : (item.pt === 'open' ? `<span class="mini-badge open">通用开放</span>` : '');
 
     let stBadge = '';
     if (item.st === '1年内临期') stBadge = `<span class="mini-badge warn">临期 ${escapeHtml(item.exp)}</span>`;
     else if (item.st === '已过期') stBadge = `<span class="mini-badge exp">已过期</span>`;
 
-    const spText = item.sp ? ` · 规格：${item.sp.slice(0, 46)}${item.sp.length > 46 ? '...' : ''}` : '';
+    const spText = item.sp ? ` · 规格：${item.sp.slice(0, 44)}${item.sp.length > 44 ? '...' : ''}` : '';
     const snippet = buildSnippet(item, tokens);
 
     return `
       <div class="prod-card" data-id="${item.id}">
         ${showBrand ? `<div class="flat-brand-line">${highlightText(item.b, tokens)} · ${escapeHtml(item.o)}</div>` : ''}
-        <div class="prod-top">
-          <div class="prod-name">${highlightText(item.n, tokens)}</div>
-        </div>
+        <div class="prod-name">${highlightText(item.n, tokens)}</div>
         <div class="prod-badges">
-          <span class="domain-pill ${dMeta.cls}">${dMeta.icon} ${escapeHtml(shortCat)}</span>
+          <span class="domain-pill"><span class="dp-dot ${dMeta.dotCls}"></span>${escapeHtml(shortCat)}</span>
           ${ptBadge}
           <span class="mini-badge">${escapeHtml(item.reg || '')}</span>
           ${stBadge}
@@ -1553,7 +2421,11 @@
   }
 
   function render() {
-    const { items, tokens } = getFilteredItems();
+    syncSidebarVisuals();
+    const { items, tokens, catCountsBeforeCatFilter } = getFilteredItems();
+
+    renderCategoryFilterBar(catCountsBeforeCatFilter);
+    renderActiveFiltersBar();
 
     const groups = new Map();
     items.forEach(it => {
@@ -1585,16 +2457,11 @@
 
     renderBrandIndex(brandList);
 
-    document.getElementById('statsText').textContent = `共 ${items.length} / ${ALL_ITEMS.length} 条产品 · ${brandList.length} 个品牌`;
-
-    const sbWrap = document.getElementById('selectedBrandWrap');
-    sbWrap.innerHTML = state.brand
-      ? `<span class="active-brand-pill">品牌：${escapeHtml(state.brand)} <button type="button" id="clearBrandPill" title="取消品牌筛选">×</button></span>`
-      : '';
+    document.getElementById('statsText').textContent = `匹配 ${items.length} / ${ALL_ITEMS.length} 条产品 · ${brandList.length} 个品牌`;
 
     const area = document.getElementById('contentArea');
     if (!items.length) {
-      area.innerHTML = `<div class="empty-state">未找到匹配的产品，可尝试更换关键词或清除筛选条件。</div>`;
+      area.innerHTML = `<div class="empty-state">未找到符合当前复合筛选条件的产品，可尝试移除部分筛选条件或更换关键词。</div>`;
       return;
     }
 
@@ -1603,7 +2470,7 @@
       return;
     }
 
-    const autoExpand = tokens.length > 0 && brandList.length <= 8;
+    const autoExpand = (tokens.length > 0 || state.brand || state.cats.size > 0) && brandList.length <= 6;
 
     area.innerHTML = brandList.map(g => {
       const isExp = autoExpand || state.expandedBrands.has(g.brand);
@@ -1614,37 +2481,41 @@
         (g.catMinRank.get(a) ?? 99) - (g.catMinRank.get(b) ?? 99)
       );
 
-      const dotHtml = sortedCats.slice(0, 5).map(c =>
-        `<span class="cat-dot-item">${escapeHtml(CAT_SHORT[c] || c)}</span>`
-      ).join('');
+      // 第二行统一浅灰微胶囊（点击可直接作为品类复合筛选项）
+      const catPillsHtml = sortedCats.slice(0, 6).map(c => {
+        const isHit = state.cats.has(c);
+        return `<span class="cat-micro-pill${isHit ? ' hit' : ''}" data-quick-cat="${escapeHtml(c)}" title="点击按「${escapeHtml(c)}」筛选">${escapeHtml(CAT_SHORT[c] || c)}</span>`;
+      }).join('');
 
       const domainPills = Array.from(g.domains.entries())
         .sort((a, b) => (DOMAIN_META[a[0]]?.order || 9) - (DOMAIN_META[b[0]]?.order || 9))
         .map(([dKey, cnt]) => {
           const dm = DOMAIN_META[dKey] || DOMAIN_META.blood;
-          return `<span class="domain-pill ${dm.cls}">${dm.icon} ${dm.short} · ${cnt}</span>`;
+          return `<span class="domain-pill"><span class="dp-dot ${dm.dotCls}"></span>${dm.short} ${cnt}</span>`;
         }).join('');
 
       let productsHtml = '';
       if (isExp) {
         const activeSub = state.brandSubCat[g.brand] || 'all';
+        const effectiveSub = (activeSub !== 'all' && !sortedCats.includes(activeSub)) ? 'all' : activeSub;
+
         const subBar = sortedCats.length > 1
           ? `<div class="sub-cat-bar">
-              <button type="button" class="sub-cat-pill${activeSub === 'all' ? ' active' : ''}" data-bsub="${escapeHtml(g.brand)}" data-cat="all">全部 (${g.items.length})</button>
+              <button type="button" class="sub-cat-pill${effectiveSub === 'all' ? ' active' : ''}" data-bsub="${escapeHtml(g.brand)}" data-cat="all">全部 (${g.items.length})</button>
               ${sortedCats.map(c => {
                 const cCnt = g.items.filter(x => x.cat === c).length;
-                return `<button type="button" class="sub-cat-pill${activeSub === c ? ' active' : ''}" data-bsub="${escapeHtml(g.brand)}" data-cat="${escapeHtml(c)}">${escapeHtml(CAT_SHORT[c] || c)} (${cCnt})</button>`;
+                return `<button type="button" class="sub-cat-pill${effectiveSub === c ? ' active' : ''}" data-bsub="${escapeHtml(g.brand)}" data-cat="${escapeHtml(c)}">${escapeHtml(CAT_SHORT[c] || c)} (${cCnt})</button>`;
               }).join('')}
             </div>`
           : '';
 
-        const catsToRender = activeSub === 'all' ? sortedCats : sortedCats.filter(c => c === activeSub);
+        const catsToRender = effectiveSub === 'all' ? sortedCats : sortedCats.filter(c => c === effectiveSub);
         const sectionsHtml = catsToRender.map(cName => {
           const catItems = g.items.filter(x => x.cat === cName).sort(compareProducts);
           return `
             <div class="cat-section">
               <div class="cat-section-head">
-                <span>${CAT_ICONS[cName] || '📄'} ${escapeHtml(cName)}</span>
+                <span>${escapeHtml(cName)}</span>
                 <span class="cat-section-cnt">${catItems.length}</span>
               </div>
               <div class="prod-list">
@@ -1665,15 +2536,19 @@
       return `
         <article class="brand-card${isExp ? ' expanded' : ''}" data-bcard="${escapeHtml(g.brand)}">
           <div class="brand-row" data-brow="${escapeHtml(g.brand)}">
-            <div class="brand-left">
-              <span class="brand-name">${highlightText(g.brand, tokens)}</span>
-              <span class="origin-tag${isImp ? ' imp' : ''}">${escapeHtml(originLabel)}</span>
+            <div class="brand-main">
+              <div class="brand-line1">
+                <span class="brand-name">${highlightText(g.brand, tokens)}</span>
+                <span class="origin-tag${isImp ? ' imp' : ''}">${escapeHtml(originLabel)}</span>
+              </div>
+              <div class="brand-cat-pills">${catPillsHtml}</div>
             </div>
             <div class="brand-right">
-              <div class="cat-dots">${dotHtml}</div>
-              ${domainPills}
+              <div class="domain-pills-wrap">${domainPills}</div>
               <span class="brand-count-num">${g.items.length}</span>
-              <span class="brand-expand-icon">+</span>
+              <span class="brand-expand-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
             </div>
           </div>
           ${productsHtml}
@@ -1691,26 +2566,26 @@
     if (directUrl && directUrl.includes('nmpa.gov.cn')) {
       footer.innerHTML = `
         <a class="footer-link-primary" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener">
-          🔗 直达国家药监局原始详情页
+          直达国家药监局原始详情页 ↗
         </a>
         <a class="footer-link-sec" href="${escapeHtml(subDb.url)}" target="_blank" rel="noopener" data-nmpa-copy="${escapeHtml(item.c || '')}">
-          🔍 ${escapeHtml(subDb.label)}
+          ${escapeHtml(subDb.label)}
         </a>
       `;
     } else if (directUrl) {
-      const label = item.t === 'track2' ? '🔗 查看官方产品目录 (RUO)' : '🔗 查看血站招标 / 官方来源';
+      const label = item.t === 'track2' ? '查看官方产品目录 (RUO) ↗' : '查看血站招标 / 官方来源 ↗';
       footer.innerHTML = `
         <a class="footer-link-primary" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener">
           ${label}
         </a>
         <a class="footer-link-sec" href="${escapeHtml(NMPA_DEFAULT_DEVICE.url)}" target="_blank" rel="noopener" data-nmpa-copy="${escapeHtml(item.n || '')}">
-          🔍 药监局核验
+          药监局核验
         </a>
       `;
     } else {
       footer.innerHTML = `
         <a class="footer-link-primary" href="${escapeHtml(subDb.url)}" target="_blank" rel="noopener" data-nmpa-copy="${escapeHtml(item.c || item.n || '')}">
-          🔍 复制证号并跳转药监局查询（${escapeHtml(subDb.label)}）
+          复制证号并跳转药监局查询（${escapeHtml(subDb.label)}）
         </a>
         <div class="footer-hint">点击自动复制编号「${escapeHtml(item.c || item.n || '')}」，在打开的国家药监局查询页直接粘贴即可核验原件</div>
       `;
@@ -1741,6 +2616,14 @@
 
   function closeDrawer(fromPopState = false) {
     const drawer = document.getElementById('detailDrawer');
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar.classList.contains('mobile-open')) {
+      sidebar.classList.remove('mobile-open');
+      if (!drawer.classList.contains('open')) {
+        document.getElementById('drawerMask').classList.remove('open');
+      }
+      return;
+    }
     if (!drawer.classList.contains('open')) return;
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
@@ -1761,19 +2644,20 @@
 
     if (state.drawerTab === 'core') {
       const rows = [
-        ['所属板块', `${dMeta.icon} ${dMeta.name} / ${item.cat || ''}`],
-        ['注册证/备案号', item.c || '—'],
-        ['管理与来源', `${item.reg || '—'}（${item.o || '—'}）`],
-        ['效期状态', item.exp ? `${item.st}（有效期至 ${item.exp}）` : (item.st || '—')],
-        ['品牌归属', item.b || '—'],
-        ['生产厂家/注册人', item._mfr || '—'],
-        ['代理人名称', item._agent || '—'],
-        ['型号规格/包装', item.sp || '—'],
-        ['适用范围/预期用途', item.pu || '—'],
-        ['主要组成成分', f['结构及组成/主要组成成分'] || f['产品描述/主要组成成分'] || '—'],
-        ['储存条件及效期', f['产品储存条件及有效期'] || f['产品存储及有效期'] || '—'],
-        ['批准/备案日期', f['批准日期/备案日期'] || '—']
-      ];
+        ['所属板块', `${dMeta.name} / ${item.cat || ''}`],
+        ['注册证/备案号', item.c || ''],
+        ['管理与来源', `${item.reg || ''}（${item.o || ''}）`],
+        ['效期状态', item.exp ? `${item.st}（有效期至 ${item.exp}）` : (item.st || '')],
+        ['品牌归属', item.b || ''],
+        ['生产厂家/注册人', item._mfr || ''],
+        ['代理人名称', item._agent || ''],
+        ['型号规格/包装', item.sp || ''],
+        ['适用范围/预期用途', item.pu || ''],
+        ['主要组成成分', f['结构及组成/主要组成成分'] || f['产品描述/主要组成成分'] || ''],
+        ['储存条件及效期', f['产品储存条件及有效期'] || f['产品存储及有效期'] || ''],
+        ['批准/备案日期', f['批准日期/备案日期'] || '']
+      ].filter(([, v]) => v && v !== '—' && v !== '（）');
+
       body.innerHTML = `
         <table class="kv-table">
           ${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
@@ -1794,33 +2678,45 @@
         </table>
       `;
     } else if (state.drawerTab === 'related') {
-      const sameBrand = ALL_ITEMS.filter(x => x.b === item.b && x.id !== item.id).sort(compareProducts);
+      const sameBrandAll = ALL_ITEMS.filter(x => x.b === item.b && x.id !== item.id);
+      const complementary = sameBrandAll.filter(x => x.cat !== item.cat && x._uDom === item._uDom).sort(compareProducts);
+      const sameBrandOthers = sameBrandAll.filter(x => !(x.cat !== item.cat && x._uDom === item._uDom)).sort(compareProducts);
       const sameCat = ALL_ITEMS.filter(x => x.cat === item.cat && x.b !== item.b).sort(compareProducts).slice(0, 12);
 
       body.innerHTML = `
-        <div class="rel-section-title">同品牌其他注册/备案产品（${sameBrand.length} 条）</div>
-        ${sameBrand.length
-          ? sameBrand.map(x => `
+        <div class="rel-section-title">同品牌互补配套产品（${complementary.length} 条）</div>
+        ${complementary.length
+          ? complementary.map(x => `
               <div class="rel-item" data-relid="${x.id}">
-                <div style="font-size:13.5px;font-weight:600;color:#0f172a;">${escapeHtml(x.n)}</div>
-                <div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(x.cat)} · ${escapeHtml(x.c || '')}</div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text);">${escapeHtml(x.n)}</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(CAT_SHORT[x.cat] || x.cat)} · ${escapeHtml(x.c || '')}</div>
               </div>
             `).join('')
-          : '<div style="font-size:13px;color:#64748b;">该品牌暂无其他关联产品</div>'
+          : '<div style="font-size:12.5px;color:var(--text-muted);">该品牌同板块下暂无其他互补品类</div>'
         }
+        ${sameBrandOthers.length ? `
+          <div class="rel-section-title" style="margin-top:16px;">同品牌其他注册/备案产品（${sameBrandOthers.length} 条）</div>
+          ${sameBrandOthers.map(x => `
+            <div class="rel-item" data-relid="${x.id}">
+              <div style="font-size:13.5px;font-weight:600;color:var(--text);">${escapeHtml(x.n)}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(CAT_SHORT[x.cat] || x.cat)} · ${escapeHtml(x.c || '')}</div>
+            </div>
+          `).join('')}
+        ` : ''}
         <div class="rel-section-title" style="margin-top:18px;">同品类其他品牌参考（${escapeHtml(item.cat)}）</div>
         ${sameCat.map(x => `
           <div class="rel-item" data-relid="${x.id}">
-            <div style="font-size:13.5px;font-weight:600;color:#0f172a;">${escapeHtml(x.n)}</div>
-            <div style="font-size:12px;color:#0f4c5c;margin-top:2px;">${escapeHtml(x.b)} · ${escapeHtml(x.o)} · ${escapeHtml(x.c || '')}</div>
+            <div style="font-size:13.5px;font-weight:600;color:var(--text);">${escapeHtml(x.n)}</div>
+            <div style="font-size:12px;color:var(--primary);margin-top:2px;">${escapeHtml(x.b)} · ${escapeHtml(x.o)} · ${escapeHtml(x.c || '')}</div>
           </div>
         `).join('')}
       `;
     }
   }
 
-  document.getElementById('homeResetBtn').addEventListener('click', () => {
+  function resetAllFilters() {
     state.tab = 'all';
+    state.cats.clear();
     state.query = '';
     state.origin = 'all';
     state.status = 'all';
@@ -1829,13 +2725,26 @@
     state.expandedBrands.clear();
     document.getElementById('searchInput').value = '';
     document.getElementById('searchClear').classList.remove('show');
-    document.getElementById('originFilter').value = 'all';
-    document.getElementById('statusFilter').value = 'all';
-    document.getElementById('pairFilter').value = 'all';
-    document.querySelectorAll('#domainTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  }
+
+  function switchTab(tabKey) {
+    state.tab = tabKey;
+    state.brand = '';
+    // 切换板块时，自动剔除不属于新板块的已选细分类
+    if (tabKey !== 'all' && state.cats.size > 0) {
+      const validCats = new Set(ALL_ITEMS.filter(x => x._uDom === tabKey).map(x => x.cat));
+      for (const c of Array.from(state.cats)) {
+        if (!validCats.has(c)) state.cats.delete(c);
+      }
+    }
+    render();
+  }
+
+  document.getElementById('homeResetBtn').addEventListener('click', resetAllFilters);
+  document.getElementById('mobileHomeReset').addEventListener('click', resetAllFilters);
+  document.getElementById('sideResetBtn').addEventListener('click', resetAllFilters);
 
   const searchInput = document.getElementById('searchInput');
   const searchClear = document.getElementById('searchClear');
@@ -1859,48 +2768,107 @@
     searchInput.focus();
   });
 
+  document.getElementById('quickTags').addEventListener('click', e => {
+    const pill = e.target.closest('.quick-pill');
+    if (!pill) return;
+    const q = pill.dataset.q || '';
+    searchInput.value = q;
+    searchClear.classList.toggle('show', q.length > 0);
+    state.query = q;
+    render();
+  });
+
   document.getElementById('domainTabs').addEventListener('click', e => {
-    const btn = e.target.closest('.tab-btn');
+    const btn = e.target.closest('.nav-item');
     if (!btn) return;
-    state.tab = btn.dataset.tab;
-    state.brand = '';
-    document.querySelectorAll('#domainTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    switchTab(btn.dataset.tab);
+    if (document.getElementById('sidebar').classList.contains('mobile-open')) {
+      closeDrawer(false);
+    }
+  });
+
+  document.getElementById('mobileDomainTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.m-tab-pill');
+    if (!btn) return;
+    switchTab(btn.dataset.tab);
+  });
+
+  document.getElementById('mobileSidebarOpen').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.add('mobile-open');
+    document.getElementById('drawerMask').classList.add('open');
+  });
+
+  document.getElementById('originSeg').addEventListener('click', e => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    state.origin = btn.dataset.val;
+    render();
+  });
+
+  document.getElementById('statusSeg').addEventListener('click', e => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    state.status = btn.dataset.val;
+    render();
+  });
+
+  document.getElementById('pairSeg').addEventListener('click', e => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    state.pair = btn.dataset.val;
+    render();
+  });
+
+  // 品类多选复合筛选
+  document.getElementById('catFilterBar').addEventListener('click', e => {
+    const chip = e.target.closest('.cat-filter-chip');
+    if (!chip) return;
+    const cat = chip.dataset.fcat;
+    if (state.cats.has(cat)) state.cats.delete(cat);
+    else state.cats.add(cat);
+    render();
+  });
+
+  document.getElementById('clearCatsBtn').addEventListener('click', () => {
+    state.cats.clear();
+    render();
+  });
+
+  // 已激活条件条单项清除 / 全部清空
+  document.getElementById('activeFiltersBar').addEventListener('click', e => {
+    if (e.target.id === 'afClearAllBtn') {
+      resetAllFilters();
+      return;
+    }
+    const btn = e.target.closest('[data-af-clear]');
+    if (!btn) return;
+    const k = btn.dataset.afClear;
+    if (k === 'tab') state.tab = 'all';
+    else if (k === 'cat') state.cats.delete(btn.dataset.afVal);
+    else if (k === 'origin') state.origin = 'all';
+    else if (k === 'status') state.status = 'all';
+    else if (k === 'pair') state.pair = 'all';
+    else if (k === 'brand') state.brand = '';
+    else if (k === 'query') {
+      state.query = '';
+      searchInput.value = '';
+      searchClear.classList.remove('show');
+    }
     render();
   });
 
   document.getElementById('brandIndexToggle').addEventListener('click', () => {
-    document.getElementById('brandIndexBox').classList.toggle('open');
+    document.getElementById('brandIndexToggle').classList.toggle('open');
+    document.getElementById('brandIndexDrawer').classList.toggle('open');
   });
 
-  document.getElementById('brandIndexBody').addEventListener('click', e => {
+  document.getElementById('brandIndexDrawer').addEventListener('click', e => {
     const chip = e.target.closest('.brand-chip');
     if (!chip) return;
     const b = chip.dataset.brand;
     state.brand = state.brand === b ? '' : b;
     if (state.brand) state.expandedBrands.add(state.brand);
     render();
-  });
-
-  document.getElementById('originFilter').addEventListener('change', e => {
-    state.origin = e.target.value;
-    render();
-  });
-
-  document.getElementById('statusFilter').addEventListener('change', e => {
-    state.status = e.target.value;
-    render();
-  });
-
-  document.getElementById('pairFilter').addEventListener('change', e => {
-    state.pair = e.target.value;
-    render();
-  });
-
-  document.getElementById('selectedBrandWrap').addEventListener('click', e => {
-    if (e.target.id === 'clearBrandPill') {
-      state.brand = '';
-      render();
-    }
   });
 
   document.getElementById('viewBrandBtn').addEventListener('click', () => {
@@ -1919,6 +2887,17 @@
 
   document.getElementById('contentArea').addEventListener('click', e => {
     if (hasTextSelection()) return;
+
+    // 点击品牌行第二行的统一品类微胶囊：直接加入/切换复合筛选
+    const qCat = e.target.closest('[data-quick-cat]');
+    if (qCat) {
+      e.stopPropagation();
+      const cat = qCat.dataset.quickCat;
+      if (state.cats.has(cat)) state.cats.delete(cat);
+      else state.cats.add(cat);
+      render();
+      return;
+    }
 
     const subPill = e.target.closest('.sub-cat-pill');
     if (subPill) {
@@ -1959,7 +2938,6 @@
     if (state.currentItem) copyText(state.currentItem.c, '注册/备案号');
   });
 
-  // 底部药监局跳转按钮：点击时先静默复制证号/关键词，再由浏览器正常打开新标签页
   document.getElementById('drawerFooter').addEventListener('click', e => {
     const link = e.target.closest('[data-nmpa-copy]');
     if (!link) return;
